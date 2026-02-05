@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { MapPinIcon, TrashIcon, PlusIcon, ExclamationTriangleIcon } from "@heroicons/react/24/outline";
-import { riskAPI } from "../services/riskService";
+import riskAPI from "../services/riskService";
 
 export default function GeoFencingMap() {
   const [blockedZones, setBlockedZones] = useState([]);

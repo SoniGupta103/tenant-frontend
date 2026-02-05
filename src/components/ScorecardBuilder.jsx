@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { CalculatorIcon, PlusCircleIcon, TrashIcon } from "@heroicons/react/24/outline";
-import { riskAPI } from "../services/riskService";
+import riskAPI from "../services/riskService";
 
 export default function ScorecardBuilder() {
   const [activeTab, setActiveTab] = useState("SALARIED");

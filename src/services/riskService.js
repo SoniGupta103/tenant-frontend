@@ -16,40 +16,54 @@
 // src/services/riskEngineService.js
 import axiosInstance from "../utils/axiosInstance";
 
-const riskEngineService = {
+const riskAPI = {
   /* Credit Score Rules */
 
   // GET: List credit score rules
-  getCreditScoreRules() {
+  getScorecardRules(type) {
     return axiosInstance.get(
-      "risk_engine/risk/credit-rules/"
+      `risk_engine/risk/credit-rules/?type=${type}`
     );
   },
 
   // POST: Create a new credit score rule
-  createCreditScoreRule(data) {
+  createScorecardRule(data) {
     return axiosInstance.post(
       "risk_engine/risk/credit-rules/",
       data
     );
   },
 
+  // DELETE: Delete a credit score rule
+  deleteScorecardRule(id) {
+    return axiosInstance.delete(
+      `risk_engine/risk/credit-rules/${id}/`
+    );
+  },
+
   /* Negative Areas */
 
   // GET: List negative areas
-  getNegativeAreas() {
+  getBlockedZones() {
     return axiosInstance.get(
       "risk_engine/risk/negative-areas/"
     );
   },
 
   // POST: Create a negative area
-  createNegativeArea(data) {
+  createBlockedZone(data) {
     return axiosInstance.post(
       "risk_engine/risk/negative-areas/",
       data
     );
   },
+
+  // DELETE: Delete a negative area
+  deleteBlockedZone(id) {
+    return axiosInstance.delete(
+      `risk_engine/risk/negative-areas/${id}/`
+    );
+  },
 };
 
-export default riskEngineService;
+export default riskAPI;
