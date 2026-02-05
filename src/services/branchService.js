@@ -3,13 +3,13 @@ import axiosInstance from "../utils/axiosInstance";
 export const branchAPI = {
   // GET all branches
   getAll: async () => {
-    const res = await axiosInstance.get("branches/");
+    const res = await axiosInstance.get("branches/branches/");
     return res.data;
   },
 
   // GET branch by ID
   getById: async (id) => {
-    const res = await axiosInstance.get(`branches/${id}/`);
+    const res = await axiosInstance.get(`branches/branches/${id}/`);
     return res.data;
   },
 
@@ -21,7 +21,7 @@ export const branchAPI = {
 
   // UPDATE branch
   update: async (id, data) => {
-    const res = await axiosInstance.put(`branches/${id}/`, data);
+    const res = await axiosInstance.put(`branches/branches/${id}/`, data);
     return res.data;
   },
 

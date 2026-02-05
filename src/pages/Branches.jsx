@@ -557,13 +557,21 @@ export default function Branches() {
   useEffect(() => {
     const loadAllData = async () => {
       try {
-        const [branches, businesses, products] = await Promise.all([
+        const [branchesRes, businesses, products] = await Promise.all([
           branchAPI.getAll(),
           businessAPI.getAll(),
           productAPI.getAll(),
         ]);
 
-        setItems(Array.isArray(branches) ? branches : branches.results || []);
+        const normalize = (res) => {
+          if (Array.isArray(res)) return res;
+          if (Array.isArray(res?.results)) return res.results;
+          if (Array.isArray(res?.data?.results)) return res.data.results;
+          if (Array.isArray(res?.data)) return res.data;
+          return [];
+        };
+
+        setItems(normalize(branchesRes));
         setBusinessOptions(businesses);
         setProductOptions(products);
       } catch (err) {
@@ -578,7 +586,7 @@ export default function Branches() {
   const validateBranch = (data) => {
     if (!data.branch_name?.trim()) return "Branch Name is required";
     if (!data.business) return "Business is required";
-    if (!data.branch_password) return "Password is required";
+    if (!data.branch_password && !editing) return "Password is required";
 
     if (data.mobile_no && !/^[6-9]\d{9}$/.test(data.mobile_no))
       return "Invalid Mobile Number";
@@ -599,11 +607,9 @@ export default function Branches() {
 
     try {
       const payload = mapFormToPayload(form);
-      console.log(payload);
+      const created = await branchAPI.create(payload);
 
-      const newBranch = await branchAPI.create(payload);
-
-      setItems((prev) => [...prev, newBranch]);
+      setItems((prev) => [...prev, created]);
       setCreating(false);
       setForm(initialForm);
       setValidationError("");
@@ -615,8 +621,10 @@ export default function Branches() {
 
   const handleUpdate = async () => {
     try {
-      const updatedBranch = await branchAPI.update(editing.id, editing);
-      setItems(items.map((b) => (b.id === editing.id ? updatedBranch : b)));
+      const payload = mapFormToPayload(editing);
+      const updated = await branchAPI.update(editing.id, payload);
+
+      setItems((prev) => prev.map((b) => (b.id === updated.id ? updated : b)));
       setEditing(null);
       setValidationError("");
     } catch (e) {
@@ -635,10 +643,13 @@ export default function Branches() {
   };
 
   const filteredItems = useMemo(() => {
+    const q = search.toLowerCase();
+
     return items.filter(
       (b) =>
-        b.branch_name?.toLowerCase().includes(search.toLowerCase()) ||
-        b.business?.business_name?.toLowerCase().includes(search.toLowerCase()),
+        b.branch_name?.toLowerCase().includes(q) ||
+        b.contact_person?.toLowerCase().includes(q) ||
+        b.email?.toLowerCase().includes(q),
     );
   }, [items, search]);
 
@@ -703,7 +714,7 @@ export default function Branches() {
                       {b.branch_name}
                     </div>
                     <div className="text-xs font-bold text-blue-600 mt-1">
-                      {b.business?.business_name || "-"}
+                      {b.business || "-"}
                     </div>
                   </td>
                   <td className="px-8 py-6">
@@ -748,7 +759,7 @@ export default function Branches() {
                       >
                         {b.status}
                       </span>
-                      {b.isVerified && (
+                      {b.is_verified && (
                         <div className="flex items-center gap-1 text-[10px] font-bold text-blue-600">
                           <Icons.ShieldCheck /> Verified
                         </div>
@@ -877,9 +888,9 @@ export default function Branches() {
                 </FormGroup>
                 <FormGroup label="GSTIN">
                   <InputBox
-                    value={form.gst_in}
+                    value={form.gstin}
                     onChange={(e) =>
-                      setForm({ ...form, gst_in: e.target.value })
+                      setForm({ ...form, gstin: e.target.value })
                     }
                     placeholder="GST Number"
                     icon={<Icons.Receipt />}
@@ -989,9 +1000,9 @@ export default function Branches() {
                 <div className="col-span-2">
                   <ToggleSwitch
                     label="Branch Verification Status"
-                    checked={form.isVerified}
+                    checked={form.is_verified}
                     onChange={() =>
-                      setForm({ ...form, isVerified: !form.isVerified })
+                      setForm({ ...form, is_verified: !form.is_verified })
                     }
                   />
                 </div>
@@ -1060,19 +1071,20 @@ export default function Branches() {
                 <FormGroup label="Business Name" required>
                   <SelectBox
                     options={businessOptions}
-                    value={editing.business} // ✅ business ID
-                    labelKey="business"
-                    valueKey="id"
+                    value={editing?.business || ""} // UUID string
+                    labelKey="business_name" // ✅ correct
+                    valueKey="id" // ✅ correct
                     placeholder="Select Business"
                     icon={<Icons.Building />}
                     onChange={(e) =>
-                      setEditing({
-                        ...editing,
-                        business: e.target.value, // ID goes to backend
-                      })
+                      setEditing((prev) => ({
+                        ...prev,
+                        business: e.target.value, // UUID goes to backend
+                      }))
                     }
                   />
                 </FormGroup>
+
                 <FormGroup label="Allowed Products">
                   <MultiSelectDropdown
                     options={productOptions}
@@ -1085,9 +1097,9 @@ export default function Branches() {
                 </FormGroup>
                 <FormGroup label="GSTIN">
                   <InputBox
-                    value={editing.gst_in}
+                    value={editing.gstin}
                     onChange={(e) =>
-                      setEditing({ ...editing, gst_in: e.target.value })
+                      setEditing({ ...editing, gstin: e.target.value })
                     }
                     icon={<Icons.Receipt />}
                   />
@@ -1152,11 +1164,11 @@ export default function Branches() {
                 <div className="col-span-2">
                   <ToggleSwitch
                     label="Branch Verification Status"
-                    checked={editing.isVerified}
+                    checked={editing.is_verified}
                     onChange={() =>
                       setEditing({
                         ...editing,
-                        isVerified: !editing.isVerified,
+                        is_verified: !editing.is_verified,
                       })
                     }
                   />
