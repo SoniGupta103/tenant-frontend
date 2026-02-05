@@ -5,6 +5,7 @@ import {
   ArrowRightOnRectangleIcon,
   Cog6ToothIcon,
   DocumentArrowDownIcon,
+  CreditCardIcon,
 } from "@heroicons/react/24/outline";
 
 export default function Header({ onRefresh, onExportReport }) {
@@ -129,7 +130,7 @@ export default function Header({ onRefresh, onExportReport }) {
   // Mark notification as read
   const markAsRead = (id) => {
     setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, read: true } : n))
+      prev.map((n) => (n.id === id ? { ...n, read: true } : n)),
     );
     setNotificationCount((prev) => Math.max(0, prev - 1));
   };
@@ -283,7 +284,7 @@ export default function Header({ onRefresh, onExportReport }) {
                 <button
                   onClick={() =>
                     window.dispatchEvent(
-                      new CustomEvent("navigate", { detail: "notifications" })
+                      new CustomEvent("navigate", { detail: "notifications" }),
                     )
                   }
                   className="w-full text-center text-sm text-primary-600 hover:text-primary-700 py-2"
@@ -357,6 +358,17 @@ export default function Header({ onRefresh, onExportReport }) {
                 >
                   <UserIcon className="h-4 w-4 text-gray-500" />
                   My Profile
+                </button>
+
+                <button
+                  onClick={() => {
+                    setShowProfile(false);
+                    window.location.href = "/my-subscription";
+                  }}
+                  className="w-full text-left px-4 py-2 text-sm hover:bg-gray-50 flex items-center gap-3"
+                >
+                  <CreditCardIcon className="h-4 w-4 text-gray-500" />
+                  My Subscription
                 </button>
 
                 <button

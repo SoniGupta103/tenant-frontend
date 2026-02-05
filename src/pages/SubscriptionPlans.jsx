@@ -313,7 +313,7 @@ export default function SubscriptionPlans() {
       </div>
 
       {/* Animations */}
-      <style jsx>{`
+      <style>{`
         @keyframes fade-in {
           from {
             opacity: 0;
