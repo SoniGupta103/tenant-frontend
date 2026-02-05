@@ -5,7 +5,6 @@ import {
   ArrowRightOnRectangleIcon,
   Cog6ToothIcon,
   DocumentArrowDownIcon,
-  CreditCardIcon,
 } from "@heroicons/react/24/outline";
 
 export default function Header({ onRefresh, onExportReport }) {
@@ -358,17 +357,6 @@ export default function Header({ onRefresh, onExportReport }) {
                 >
                   <UserIcon className="h-4 w-4 text-gray-500" />
                   My Profile
-                </button>
-
-                <button
-                  onClick={() => {
-                    setShowProfile(false);
-                    window.location.href = "/my-subscription";
-                  }}
-                  className="w-full text-left px-4 py-2 text-sm hover:bg-gray-50 flex items-center gap-3"
-                >
-                  <CreditCardIcon className="h-4 w-4 text-gray-500" />
-                  My Subscription
                 </button>
 
                 <button
