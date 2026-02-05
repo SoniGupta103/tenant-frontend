@@ -75,7 +75,8 @@ export default function Login() {
 
       
       // Navigate to dashboard
-      navigate("/dashboard");
+      // navigate("/dashboard");
+      navigate("/subscription-plans")
     } catch (err) {
       console.error("Login error:", err.response?.data);
       setGlobalError(

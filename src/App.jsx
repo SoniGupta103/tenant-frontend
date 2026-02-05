@@ -64,6 +64,7 @@ import Login from "./pages/Login.jsx";
 import ForgotPassword from "./pages/ForgotPassword.jsx";
 import SendLink from "./pages/SendLink.jsx";
 import LoanAccountDetails from "./pages/LoanAccountDetails.jsx";
+import SubscriptionPlans from "./pages/SubscriptionPlans.jsx";
 
 // ------------------------------------------------------
 // MAIN CONTENT WRAPPER
@@ -72,9 +73,18 @@ function AppContent() {
   const location = useLocation();
   // Basic auth check logic
   const isLoggedIn = () => !!localStorage.getItem("access");
-  const authRoutes = ["/login", "/signup", "/forgot_password", "/sendlink"];
+  
+  // Routes that don't show sidebar/header
+  const noLayoutRoutes = [
+    "/login", 
+    "/signup", 
+    "/forgot_password", 
+    "/sendlink",
+    "/subscription-plans" // ✅ Added subscription plans to no-layout routes
+  ];
+  
   const shouldShowLayout =
-    isLoggedIn() && !authRoutes.includes(location.pathname);
+    isLoggedIn() && !noLayoutRoutes.includes(location.pathname);
 
   return (
     <div className="h-full bg-gray-50 flex text-gray-900">
@@ -92,6 +102,14 @@ function AppContent() {
           <Route path="/signup" element={<Signup />} />
           <Route path="/forgot_password" element={<ForgotPassword />} />
           <Route path="/sendlink" element={<SendLink />} />
+
+          {/* ✅ SUBSCRIPTION PLANS ROUTE (No Sidebar/Header) */}
+          <Route 
+            path="/subscription-plans" 
+            element={
+              isLoggedIn() ? <SubscriptionPlans /> : <Navigate to="/login" />
+            } 
+          />
 
           {/* Default Redirect */}
           <Route path="/" element={<Navigate to="/login" />} />
@@ -326,3 +344,4 @@ export default function App() {
     </Router>
   );
 }
+
