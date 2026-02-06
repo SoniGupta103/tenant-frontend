@@ -857,7 +857,7 @@ export default function Branches() {
                     icon={<Icons.Building />}
                   />
                 </FormGroup>
-                <FormGroup label="Business Name" required>
+                {/* <FormGroup label="Business Name" required>
                   <SelectBox
                     options={businessOptions}
                     value={form.business}
@@ -866,6 +866,19 @@ export default function Branches() {
                     }
                     placeholder="Select Business Entity"
                     icon={<Icons.Building />}
+                  />
+                </FormGroup> */}
+                <FormGroup label="Business Name" required>
+                  <SelectBox
+                    options={businessOptions}
+                    value={form.business}
+                    valueKey="id"
+                    labelKey="business_name"
+                    placeholder="Select Business Entity"
+                    icon={<Icons.Building />}
+                    onChange={(e) =>
+                      setForm({ ...form, business: e.target.value })
+                    }
                   />
                 </FormGroup>
                 <FormGroup label="Allowed Products">
