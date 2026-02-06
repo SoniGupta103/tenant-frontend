@@ -63,7 +63,7 @@ export default function Login() {
 
     try {
       // Send login request
-      const res = await axios.post(`${BASE_URL}/api/token/`, {
+      const res = await axios.post(`${BASE_URL}/api/v1/tenant/api/token/tenant/`, {
         email: email.trim(), // keep exact casing from input
         password,
       });
@@ -72,6 +72,10 @@ export default function Login() {
 
       // Save tokens correctly for remember/session
       authService.saveTokens(res.data.access, res.data.refresh, remember);
+
+      sessionStorage.setItem("tenant_id", res.data.tenant_id);
+      sessionStorage.setItem("tenant_uuid", res.data.tenant_uuid);
+      sessionStorage.setItem("tenant_name", res.data.tenant_name);
 
       
       // Navigate to dashboard
