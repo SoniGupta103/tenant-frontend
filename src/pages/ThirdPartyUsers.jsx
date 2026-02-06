@@ -1,10 +1,7 @@
-import {
-getPartners,
-createPartner,
-updatePartner,
-deletePartner,
-} from "../services/thirdPartyUsersService";
+import thirdPartyService from "../services/thirdPartyUsersService";
+
 import { locationAPI } from "../services/locationService";
+import { useEffect, useMemo, useState } from "react";
 
 // SECTION 1: ICONS
 const Icons = {
@@ -118,9 +115,9 @@ const Button = ({ children, variant = "primary", onClick, disabled, className, i
 export default function ThirdPartyUsers() {
   const [items, setItems] = useState([]);
 
-  const [states, setStates] = useState([]);
-  const [countries, setCountries] = useState([]);
-  const [cities, setCities] = useState([]);
+  // const [states, setStates] = useState([]);
+  // const [countries, setCountries] = useState([]);
+  // const [cities, setCities] = useState([]);
 
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState(null);
@@ -153,50 +150,84 @@ export default function ThirdPartyUsers() {
 
   const [form, setForm] = useState(initialForm);
 
+  // useEffect(() => {
+  //   const loadInitialData = async () => {
+  //     try {
+  //       // const [countryData] = await Promise.all([locationAPI.getCountries()]);
+  //       const userData = await getPartners();
+  //       setItems(Array.isArray(userData) ? userData : []);
+  //       // setCountries(Array.isArray(countryData) ? countryData : []);
+  //     } catch (err) {
+  //       console.error("Load error:", err);
+  //       setValidationError("Failed to load data from server.");
+  //     }
+  //   };
+  //   loadInitialData();
+  // }, []);
+
   useEffect(() => {
     const loadInitialData = async () => {
       try {
-        const [countryData] = await Promise.all([locationAPI.getCountries()]);
-        const userData = await getPartners();
-        setItems(Array.isArray(userData) ? userData : []);
-        setCountries(Array.isArray(countryData) ? countryData : []);
+        const res = await thirdPartyService.getPartners();
+        setItems(Array.isArray(res.data) ? res.data : []);
       } catch (err) {
         console.error("Load error:", err);
         setValidationError("Failed to load data from server.");
       }
     };
+
     loadInitialData();
   }, []);
 
-  // Location Dropdown Logic
-  useEffect(() => {
-    const country = editing ? editing.country : form.country;
-    if (country) {
-      locationAPI.getStates(country).then(data => {
-        setStates(data);
-        if (!editing) {
-          setForm(prev => ({ ...prev, state: '', city: '' }));
-          setCities([]);
-        }
-      });
-    } else {
-      setStates([]);
-    }
-  }, [form.country, editing?.country]);
 
-  useEffect(() => {
-    const state = editing ? editing.state : form.state;
-    if (state) {
-      locationAPI.getCities(state).then(data => {
-        setCities(data);
-        if (!editing) {
-          setForm(prev => ({ ...prev, city: '' }));
-        }
-      });
-    } else {
-      setCities([]);
-    }
-  }, [form.state, editing?.state]);
+  
+
+  // Location Dropdown Logic
+  // useEffect(() => {
+  //   const country = editing ? editing.country : form.country;
+  //   if (country) {
+  //     locationAPI.getStates(country).then(data => {
+  //       setStates(data);
+  //       if (!editing) {
+  //         setForm(prev => ({ ...prev, state: '', city: '' }));
+  //         setCities([]);
+  //       }
+  //     });
+  //   } else {
+  //     setStates([]);
+  //   }
+  // }, [form.country, editing?.country]);
+
+  // useEffect(() => {
+  //   const state = editing ? editing.state : form.state;
+  //   if (state) {
+  //     locationAPI.getCities(state).then(data => {
+  //       setCities(data);
+  //       if (!editing) {
+  //         setForm(prev => ({ ...prev, city: '' }));
+  //       }
+  //     });
+  //   } else {
+  //     setCities([]);
+  //   }
+  // }, [form.state, editing?.state]);
+
+  const [countries] = useState([
+  { name: 'India', value: 'India' },
+  { name: 'USA', value: 'USA' }
+]);
+
+const [states] = useState([
+  { name: 'Delhi', value: 'Delhi' },
+  { name: 'Maharashtra', value: 'Maharashtra' },
+  { name: 'Karnataka', value: 'Karnataka' }
+]);
+
+const [cities] = useState([
+  { name: 'Mumbai', value: 'Mumbai' },
+  { name: 'Delhi', value: 'Delhi' },
+  { name: 'Bangalore', value: 'Bangalore' }
+]);
 
   const validate = (data) => {
     if (!data.firstName.trim()) return "First Name is required";
@@ -212,6 +243,33 @@ export default function ThirdPartyUsers() {
     return null;
   };
 
+  // const handleSave = async () => {
+  //   const error = validate(form);
+  //   if (error) {
+  //     setValidationError(error);
+  //     return;
+  //   }
+
+  //   try {
+  //     // We send the camelCase state directly. 
+  //     // service.js toSnakeCase will transform it to Django snake_case fields.
+  //     const payload = { ...form };
+      
+  //     // Remove UI-only fields
+  //     delete payload.confirmPassword;
+
+  //     const newUser = await createPartner(payload);
+  //     setItems(prev => [...prev, newUser]);
+  //     setCreating(false);
+  //     setForm(initialForm);
+  //     setValidationError("");
+  //   } catch (err) {
+  //     console.error("Create Partner error:", err);
+  //     const message = err.data ? Object.values(err.data).flat().join(" ") : err.message || "Failed to create third party user.";
+  //     setValidationError(message);
+  //   }
+  // };
+
   const handleSave = async () => {
     const error = validate(form);
     if (error) {
@@ -220,49 +278,84 @@ export default function ThirdPartyUsers() {
     }
 
     try {
-      // We send the camelCase state directly. 
-      // service.js toSnakeCase will transform it to Django snake_case fields.
       const payload = { ...form };
-      
-      // Remove UI-only fields
       delete payload.confirmPassword;
 
-      const newUser = await createPartner(payload);
-      setItems(prev => [...prev, newUser]);
+      const res = await thirdPartyService.createPartner(payload);
+
+      setItems(prev => [...prev, res.data]);
       setCreating(false);
       setForm(initialForm);
       setValidationError("");
     } catch (err) {
-      console.error("Create Partner error:", err);
-      const message = err.data ? Object.values(err.data).flat().join(" ") : err.message || "Failed to create third party user.";
-      setValidationError(message);
+      console.error(err);
+      setValidationError(
+        err.response?.data
+          ? Object.values(err.response.data).flat().join(" ")
+          : "Failed to create user"
+      );
     }
   };
+
+
+  // const handleUpdate = async () => {
+  //   try {
+  //     // Send camelCase state. Service handles snake_case conversion.
+  //     // We do NOT send password in update (usually handled by separate endpoint or ignored)
+  //     const { password, confirmPassword, ...updatePayload } = editing;
+      
+  //     const updated = await updatePartner(editing.id, updatePayload);
+  //     setItems(items.map(u => u.id === editing.id ? updated : u));
+  //     setEditing(null);
+  //     setValidationError("");
+  //   } catch (e) {
+  //     console.error(e);
+  //     const message = e.data ? Object.values(e.data).flat().join(" ") : "Update failed.";
+  //     setValidationError(message);
+  //   }
+  // };
+
 
   const handleUpdate = async () => {
     try {
-      // Send camelCase state. Service handles snake_case conversion.
-      // We do NOT send password in update (usually handled by separate endpoint or ignored)
-      const { password, confirmPassword, ...updatePayload } = editing;
-      
-      const updated = await updatePartner(editing.id, updatePayload);
-      setItems(items.map(u => u.id === editing.id ? updated : u));
+      const { password, confirmPassword, ...payload } = editing;
+
+      const res = await thirdPartyService.updatePartner(editing.id, payload);
+
+      setItems(items.map(u => (u.id === editing.id ? res.data : u)));
       setEditing(null);
       setValidationError("");
-    } catch (e) {
-      console.error(e);
-      const message = e.data ? Object.values(e.data).flat().join(" ") : "Update failed.";
-      setValidationError(message);
+    } catch (err) {
+      console.error(err);
+      setValidationError(
+        err.response?.data
+          ? Object.values(err.response.data).flat().join(" ")
+          : "Update failed"
+      );
     }
   };
 
+
+  // const handleDelete = async () => {
+  //   try {
+  //     await deletePartner(deleting.id);
+  //     setItems(items.filter(u => u.id !== deleting.id));
+  //     setDeleting(null);
+  //   } catch (e) {
+  //     alert("Delete failed on server.");
+  //     setDeleting(null);
+  //   }
+  // };
+
+
   const handleDelete = async () => {
     try {
-      await deletePartner(deleting.id);
+      await thirdPartyService.deletePartner(deleting.id);
       setItems(items.filter(u => u.id !== deleting.id));
       setDeleting(null);
-    } catch (e) {
-      alert("Delete failed on server.");
+    } catch (err) {
+      console.error(err);
+      setValidationError("Delete failed");
       setDeleting(null);
     }
   };
@@ -323,7 +416,7 @@ export default function ThirdPartyUsers() {
                     </div>
                   </td>
                   <td className="px-8 py-6">
-                    <div className="font-bold text-slate-700">{u.organization_name}</div>
+                    <div className="font-bold text-slate-700">{u.organizationName}</div>
                     <span className="inline-block mt-1 text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-slate-100 text-slate-500 border border-slate-200">
                       {u.thirdPartyType}
                     </span>
@@ -424,7 +517,7 @@ export default function ThirdPartyUsers() {
                 <FormGroup label="Address Line 2"><InputBox value={form.addressLine2} onChange={e => setForm({ ...form, addressLine2: e.target.value })} icon={<Icons.MapPin />} /></FormGroup>
 
                 <FormGroup label="Country">
-                  <SelectBox options={countries} value={form.country} onChange={e => setForm({ ...form, country: e.target.value })} />
+                  <SelectBox options={countries} value={form.country} onChange={e => setForm({ ...form, country: e.target.value })} placeholder="Select Country" />
                 </FormGroup>
                 <FormGroup label="State">
                   <SelectBox options={states} value={form.state} onChange={e => setForm({ ...form, state: e.target.value })} placeholder="Select State" />
