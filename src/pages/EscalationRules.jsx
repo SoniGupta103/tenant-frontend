@@ -10,29 +10,31 @@ export default function EscalationRules() {
   const [loading, setLoading] = useState(true);
 
   const addRule = async () => {
-    if (!newRule.hours || newRule.hours <= 0) {
-      alert("Please enter a valid number of hours");
-      return;
-    }
+  if (!newRule.hours || newRule.hours <= 0) {
+    alert("Please enter a valid number of hours");
+    return;
+  }
 
-    setLoading(true); // Show user something is happening
-    try {
-      const payload = {
-        stage: newRule.stage,
-        delay_hours: parseInt(newRule.hours), // Send as number
-        action: newRule.action,
-        priority: newRule.priority
-      };
-      const createdRule = await escalationAPI.create(payload);
-      setRules(prev => [...prev, createdRule]);
-      setIsModalOpen(false);
-      setNewRule({ stage: "Underwriting", hours: "", action: "Notify Supervisor", priority: "Medium" });
-    } catch (err) {
-      alert("Server error: Could not save rule.");
-    } finally {
-      setLoading(false);
-    }
-  };
+  setLoading(true);
+  try {
+    const payload = {
+      stage: newRule.stage,
+      delay_hours: parseInt(newRule.hours), // This will be converted in service
+      action: newRule.action
+    };
+    const createdRule = await escalationAPI.create(payload);
+    setRules(prev => [...prev, createdRule]);
+    setIsModalOpen(false);
+    setNewRule({ stage: "Underwriting", hours: "", action: "Notify Supervisor", priority: "Medium" });
+  } catch (err) {
+    console.error("Error creating rule:", err.response?.data); // Better error logging
+    alert("Server error: Could not save rule.");
+  } finally {
+    setLoading(false);
+  }
+};
+
+
 
   const handleDelete = async (id) => {
     try {

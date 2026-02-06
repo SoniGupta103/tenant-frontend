@@ -129,7 +129,7 @@ export default function Header({ onRefresh, onExportReport }) {
   // Mark notification as read
   const markAsRead = (id) => {
     setNotifications((prev) =>
-      prev.map((n) => (n.id === id ? { ...n, read: true } : n))
+      prev.map((n) => (n.id === id ? { ...n, read: true } : n)),
     );
     setNotificationCount((prev) => Math.max(0, prev - 1));
   };
@@ -283,7 +283,7 @@ export default function Header({ onRefresh, onExportReport }) {
                 <button
                   onClick={() =>
                     window.dispatchEvent(
-                      new CustomEvent("navigate", { detail: "notifications" })
+                      new CustomEvent("navigate", { detail: "notifications" }),
                     )
                   }
                   className="w-full text-center text-sm text-primary-600 hover:text-primary-700 py-2"
