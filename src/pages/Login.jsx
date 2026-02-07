@@ -73,7 +73,7 @@ export default function Login() {
       // Save tokens correctly for remember/session
       authService.saveTokens(res.data.access, res.data.refresh, remember);
 
-      sessionStorage.setItem("tenant_id", res.data.tenant_id);
+      sessionStorage.setItem("tenant_id", res.data.tenant_id ?? 1); // TODO: Fallback 1 is not recommended for production, using here only for testing purpose for users modules
       sessionStorage.setItem("tenant_uuid", res.data.tenant_uuid);
       sessionStorage.setItem("tenant_name", res.data.tenant_name);
 
