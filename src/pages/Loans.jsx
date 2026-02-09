@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
-// UPDATED: Import the dedicated service instead of raw axios
 import { productLoanAPI } from "../services/productLoanService";
+// UPDATED: Import the dedicated service instead of raw axios
 
 // =============================================================================
 // SECTION 1: GLOBAL CONFIGURATION & CONSTANTS
@@ -289,6 +289,7 @@ const SelectBox = ({
         </span>
       </div>
     )}
+
     <select
       value={value}
       onChange={onChange}
@@ -306,9 +307,6 @@ const SelectBox = ({
         </option>
       ))}
     </select>
-    <div className="absolute right-4 pointer-events-none text-slate-400 group-focus-within:text-primary-600 transition-colors duration-200">
-      <Icons.ChevronDown />
-    </div>
   </div>
 );
 
