@@ -1,6 +1,6 @@
 import axiosInstance from "../utils/axiosInstance";
 
-const BASE_URL = "users/users/";
+const BASE_URL = "user/users/";  // Changed from "users/users/" to "user/users/"
 
 export const userAPI = {
   // GET ALL USERS
@@ -23,3 +23,4 @@ export const userAPI = {
     return axiosInstance.delete(`${BASE_URL}${id}/`);
   }
 };
+

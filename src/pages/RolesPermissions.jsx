@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
-import { rolesApi } from "../services/api.js";
+import { roleAPI } from "../services/rolesService.js";
 import { userAPI } from "../services/userService.js";
 import {
   ShieldCheckIcon,
@@ -18,6 +18,62 @@ import {
   FunnelIcon,
   ArrowsUpDownIcon,
 } from "@heroicons/react/24/outline";
+
+// =======================
+// Permission Key Mapping
+// =======================
+const PERMISSION_KEY_MAP = {
+  loan_create: { category: "loan_management", value: "CREATE_LOANS" },
+  loan_approve: { category: "loan_management", value: "APPROVE_LOANS" },
+  loan_view: { category: "loan_management", value: "VIEW_LOANS" },
+  loan_edit: { category: "loan_management", value: "EDIT_APPLICATIONS" },
+  loan_delete: { category: "loan_management", value: "DELETE_LOANS" },
+  application_processing_loan: { category: "loan_management", value: "LOAN_APPLICATION" },
+  credit_assessment: { category: "loan_management", value: "CREDIT_ASSESSMENT" },
+  loan_lifecycle: { category: "loan_management", value: "LOAN_LIFECYCLE" },
+  loan_closure: { category: "loan_management", value: "LOAN_CLOSURE" },
+  sanction_approval: { category: "loan_management", value: "SANCTION_APPROVAL" },
+
+  view_docs: { category: "document_management", value: "VIEW_DOCUMENTS" },
+  download_docs: { category: "document_management", value: "DOWNLOAD_DOCUMENTS" },
+  upload_docs: { category: "document_management", value: "UPLOAD_DOCUMENTS" },
+  delete_docs: { category: "document_management", value: "DELETE_DOCUMENTS" },
+  document_collection: { category: "document_management", value: "DOCUMENT_COLLECTION" },
+  document_verification: { category: "document_management", value: "DOCUMENT_VERIFICATION" },
+  kyc_documents: { category: "document_management", value: "KYC_DOCUMENTS" },
+  property_documents: { category: "document_management", value: "PROPERTY" },
+  income_financial: { category: "document_management", value: "INCOME" },
+
+  audit_logs: { category: "system_administration", value: "AUDIT_LOGS" },
+  edit_policies: { category: "system_administration", value: "EDIT_POLICIES" },
+  manage_users: { category: "system_administration", value: "MANAGE_USERS" },
+  manage_roles: { category: "system_administration", value: "MANAGE_ROLES" },
+  manage_branches: { category: "system_administration", value: "MANAGE_BRANCHES" },
+  user_management: { category: "system_administration", value: "USER_MANAGEMENT" },
+  role_permission: { category: "system_administration", value: "ROLE_PERMISSION" },
+  tenant_organization_settings: { category: "system_administration", value: "TENANT" },
+  configuration_masters: { category: "system_administration", value: "CONFIGURATION" },
+  workflow_setup: { category: "system_administration", value: "WORKFLOW_SETUP" },
+
+  view_reports: { category: "analytics_reports", value: "VIEW_REPORTS" },
+  export_reports: { category: "analytics_reports", value: "EXPORT_DATA" },
+  dashboard_analytics: { category: "analytics_reports", value: "DASHBOARD" },
+  performance_reports: { category: "analytics_reports", value: "PERFORMANCE" },
+  customer_analytics: { category: "analytics_reports", value: "CUSTOMER" },
+  financial_reports: { category: "analytics_reports", value: "FINANCIAL" },
+  operational_reports: { category: "analytics_reports", value: "OPERATIONAL" },
+
+  view_all_branches: { category: "branch_control", value: "VIEW_ALL" },
+  edit_branch_details: { category: "branch_control", value: "EDIT_BRANCH" },
+  assign_users_to_branches: { category: "branch_control", value: "ASSIGN_USERS" },
+  branch_management: { category: "branch_control", value: "BRANCH_MANAGEMENT" },
+  branch_wise_user_mapping: { category: "branch_control", value: "BRANCH_USER_MAPPING" },
+  branch_wise_loan_access: { category: "branch_control", value: "BRANCH_LOAN_ACCESS" },
+  branch_performance_monitoring: { category: "branch_control", value: "BRANCH_PERFORMANCE" },
+  geo_area_control: { category: "branch_control", value: "GEO" },
+  branch_configuration_settings: { category: "branch_control", value: "BRANCH_CONFIGURATION" },
+};
+
 
 /**
  * ============================================================================
@@ -303,11 +359,6 @@ const PERMISSION_CATEGORIES = [
   },
 ];
 
-/**
- * ============================================================================
- * UTILITY FUNCTIONS
- * ============================================================================
- */
 
 // Generate a random unique 8-digit ID
 const generateRoleId = (existingRoles) => {
@@ -402,24 +453,30 @@ export default function RolesPermissions() {
   };
 
   const loadRoles = async () => {
-    try {
-      const res = await rolesApi.list();
-      if (res.ok) {
-        // Normalize role data
-        const processed = (res.data || [])
-          .filter((r) => r.name !== "Super Admin") // Hide Super Admin
-          .map((r) => ({
-            ...r,
-            role_id: r.role_id || r.id, // Ensure consistent ID
-            // Ensure permissions object exists
-            permissions: typeof r.permissions === "object" ? r.permissions : {},
-          }));
-        setRoles(processed);
-      }
-    } catch (err) {
-      console.error("Error loading roles:", err);
-    }
-  };
+  const res = await roleAPI.list();
+  const data = res.data || [];
+
+  const processed = data.map((r) => {
+    const permissions = { ...getEmptyRole().permissions };
+
+    Object.entries(PERMISSION_KEY_MAP).forEach(([uiKey, map]) => {
+      permissions[uiKey] = r[map.category]?.includes(map.value) || false;
+    });
+
+    return {
+      id: r.id,
+      role_id: r.id,
+      name: r.role_name,
+      role_type: r.role_type,
+      description: r.description,
+      status: r.role_status,
+      permissions,
+    };
+  });
+
+  setRoles(processed);
+};
+
 
   const loadUsers = async () => {
     try {
@@ -529,39 +586,66 @@ export default function RolesPermissions() {
     }
   };
 
-  const handleRoleSubmit = async () => {
-    try {
-      const payload = { ...roleForm };
-
-      let res;
-      if (editingRole) {
-        // Update existing
-        // Note: Check if API supports full update or needs separate perms call
-        // Assuming create/update payload structure is similar
-        res = await rolesApi.update(editingRole.role_id, payload);
-
-        // Also update permissions explicitly if needed by backend API design
-        // await rolesApi.updatePermissions(editingRole.role_id, Object.keys(payload.permissions).filter(k => payload.permissions[k]));
-      } else {
-        // Create new
-        res = await rolesApi.create(payload);
-      }
-
-      if (res.ok) {
-        showNotification(
-          "success",
-          editingRole ? "Role updated!" : "Role created!"
-        );
-        setIsRoleModalOpen(false);
-        loadRoles();
-      } else {
-        showNotification("error", "Operation failed. Please check inputs.");
-      }
-    } catch (e) {
-      console.error(e);
-      showNotification("error", "Server error occurred");
-    }
+  const buildBackendPayload = () => {
+  const payload = {
+    role_type: roleForm.role_type.toUpperCase(),
+    role_name: roleForm.name,
+    description: roleForm.description,
+    role_status: roleForm.status,
+    loan_management: [],
+    document_management: [],
+    system_administration: [],
+    analytics_reports: [],
+    branch_control: [],
   };
+
+  Object.entries(roleForm.permissions).forEach(([key, enabled]) => {
+    if (!enabled) return;
+    const map = PERMISSION_KEY_MAP[key];
+    if (map) {
+      payload[map.category].push(map.value);
+    }
+  });
+
+  return payload;
+};
+const transformRolePayload = (data) => ({
+  ...data,
+  loan_management: data.loan_management?.join(",") || "",
+  document_management: data.document_management?.join(",") || "",
+  system_administration: data.system_administration?.join(",") || "",
+  analytics_reports: data.analytics_reports?.join(",") || "",
+  branch_control: data.branch_control?.join(",") || "",
+});
+
+const handleRoleSubmit = async () => {
+  try {
+    // 1. Build payload from UI state
+    const rawPayload = buildBackendPayload();
+
+    // 2. Transform for Django MultiSelectField
+    const payload = transformRolePayload(rawPayload);
+
+    console.log("Final Payload →", payload);
+
+    // 3. API call
+    const res = editingRole
+      ? await roleAPI.update(editingRole.id, payload)
+      : await roleAPI.create(payload);
+
+    showNotification(
+      "success",
+      editingRole ? "Role updated successfully" : "Role created successfully"
+    );
+
+    setIsRoleModalOpen(false);
+    loadRoles();
+  } catch (err) {
+    console.error("Role save failed:", err?.response?.data || err);
+    showNotification("error", "Failed to save role");
+  }
+};
+
 
   const togglePermission = (key) => {
     setRoleForm((prev) => ({

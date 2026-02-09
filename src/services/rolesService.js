@@ -1,7 +1,7 @@
 import axiosInstance from "../utils/axiosInstance";
 
 // ✅ Corrected URL to match adminpanel/urls.py
-const BASE_URL = "adminpanel/role-master/";
+const BASE_URL = "role/role/";
 
 export const roleAPI = {
   async list() {
