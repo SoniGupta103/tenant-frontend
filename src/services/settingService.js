@@ -1,66 +1,23 @@
 import axiosInstance from "../utils/axiosInstance";
 
-const BASE_URL = "/adminpanel/settings/";
+const BASE_URL = "/system-settings/";
 
-export const settingsService = {
+export const systemSettingsService = {
+  getSystemSecurityConfig: () =>
+    axiosInstance.get(`${BASE_URL}system-security/`),
 
-  // -----------------------------
-  // GET ALL SETTINGS
-  // -----------------------------
-  async getSettings() {
-    try {
-      const res = await axiosInstance.get(`${BASE_URL}`);
-      return res.data;
-    } catch (error) {
-      console.error("Error fetching settings:", error);
-      throw error;
-    }
-  },
+  updateSystemSecurityConfig: (payload) =>
+    axiosInstance.put(`${BASE_URL}system-security/`, payload),
 
-  // -----------------------------
-  // GET SINGLE SETTING BY ID
-  // -----------------------------
-  async getSettingById(id) {
-    try {
-      const res = await axiosInstance.get(`${BASE_URL}/${id}/`);
-      return res.data;
-    } catch (error) {
-      console.error(`Error fetching setting ${id}:`, error);
-      throw error;
-    }
-  },
+  getNotificationEmailConfig: () =>
+    axiosInstance.get(`${BASE_URL}notifications-email/`),
 
-  // -----------------------------
-  // CREATE NEW SETTING
-  // -----------------------------
-  async createSetting(payload) {
-    try {
-      const res = await axiosInstance.post(`${BASE_URL}`, payload);
-      return res.data;
-    } catch (error) {
-      console.error("Error creating setting:", error);
-      throw error;
-    }
-  },
+  updateNotificationEmailConfig: (payload) =>
+    axiosInstance.put(`${BASE_URL}notifications-email/`, payload),
 
-  // -----------------------------
-  // UPDATE SETTING
-  // -----------------------------
-  updateSettings: async (payload) => {
-    const res = await axiosInstance.put(BASE_URL, payload);
-    return res.data;
-  },
+  getLoanConfiguration: () =>
+    axiosInstance.get(`${BASE_URL}loan-configuration/`),
 
-  // -----------------------------
-  // DELETE SETTING
-  // -----------------------------
-  async deleteSetting(id) {
-    try {
-      const res = await axiosInstance.delete(`${BASE_URL}/${id}/`);
-      return res.data;
-    } catch (error) {
-      console.error(`Error deleting setting ${id}:`, error);
-      throw error;
-    }
-  },
+  updateLoanConfiguration: (payload) =>
+    axiosInstance.put(`${BASE_URL}loan-configuration/`, payload),
 };

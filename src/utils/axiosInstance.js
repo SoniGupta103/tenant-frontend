@@ -1,19 +1,18 @@
-// src/utils/axiosInstance.js
 import axios from "axios";
 import authService from "../services/authService";
 
 const BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
 const axiosInstance = axios.create({
-  baseURL:`${BASE_URL}/api/v1/`,
+  baseURL: `${BASE_URL}/api/v1/`,
   withCredentials: false,
 });
 
-// Endpoints that do NOT need Authorization header
+// IMPORTANT: paths must be RELATIVE to baseURL
 const noAuthUrls = [
-  "/api/token/",
-  "/api/token/refresh/",
-  "/api/v1/tenants/signup/",
+  "/token/",
+  "/token/refresh/",
+  "/tenants/signup/",
 ];
 
 axiosInstance.interceptors.request.use(
