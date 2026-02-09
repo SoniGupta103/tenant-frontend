@@ -11,6 +11,7 @@ export default function LoanAccountsList() {
     const fetchAccounts = async () => {
       try {
         const res = await loanAccountAPI.getAllAccounts(); 
+        console.log(res)
         setAccounts(res.data);
       } catch (err) {
         console.error("Error loading loan list");

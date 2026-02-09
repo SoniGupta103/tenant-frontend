@@ -2,15 +2,15 @@ import axiosInstance from "../utils/axiosInstance";
 
 export const loanAccountAPI = {
     
-    getAllAccounts: () => axiosInstance.get('loans/accounts/'),
+    getAllAccounts: () => axiosInstance.get('loan-accounts/'),
 
-    getAccountById: (id) => axiosInstance.get(`loans/accounts/${id}/`),
+    getAccountById: (id) => axiosInstance.get(`loan-accounts/${id}/`),
 
-    getSchedule: (id) => axiosInstance.get(`loans/accounts/${id}/schedule/`),
+    getSchedule: (id) => axiosInstance.get(`loan-accounts/${id}/schedule/`),
 
-    getTransactions: (id) => axiosInstance.get(`loans/accounts/${id}/transactions/`),
+    getTransactions: (id) => axiosInstance.get(`loan-accounts/${id}/transactions/`),
 
-    downloadStatement: (id) => axiosInstance.get(`loans/accounts/${id}/statement/`, { responseType: 'blob' }),
+    downloadStatement: (id) => axiosInstance.get(`loan-accounts/${id}/statement/`, { responseType: 'blob' }),
 
-    forecloseAccount: (id, data) => axiosInstance.post(`loans/accounts/${id}/foreclose/`, data)
+    forecloseAccount: (id, data) => axiosInstance.post(`loan-accounts/${id}/foreclose/`, data)
 };
