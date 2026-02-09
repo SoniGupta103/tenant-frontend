@@ -6,24 +6,25 @@ import { productLoanAPI } from "../services/productLoanService";
 // SECTION 1: GLOBAL CONFIGURATION & CONSTANTS
 // =============================================================================
 
-export const LOAN_TYPES = [
-  { value: "PERSONAL", label: "Personal Loan" },
-  { value: "PAYDAY LOAN", label: "Payday Loan" },
-  { value: "BUSINESS", label: "Business Loan" },
-  { value: "GROUP_LOAN", label: "Group Loan" },
-  { value: "VEHICLE", label: "Vehicle Loan" },
-  { value: "UNSECURED_EDUCATION", label: "Unsecured Education Loan" },
-  { value: "LOAN_AGAINST", label: "Loan Against Property / Shares" }, // ⚠ merged (see note below)
-  { value: "GOLD", label: "Gold Loan" },
-  { value: "SECURED_EDUCATION", label: "Secured Education Loan" },
-  { value: "SUPPLY_CHAIN", label: "Supply Chain Finance" },
-  { value: "BILL_INVOICE", label: "Bill / Invoice Discounting" },
-  { value: "VIRTUAL_CARD", label: "Virtual Card" },
-  { value: "CREDIT_LINE", label: "Credit Line" },
-  { value: "AGRICULTURE", label: "Agricultural Loan" },
-  { value: "MICROFINANCE", label: "Microfinance Loan" },
-  { value: "EQUIPMENT", label: "Equipment Financing" },
-  { value: "MEDICAL_EMERGENCY", label: "Medical Emergency Loan" },
+const LOAN_TYPES = [
+  { label: "Personal Loan", value: "PERSONAL" },
+  { label: "Payday Loan", value: "PAYDAY LOAN" },
+  { label: "Business Loan", value: "BUSINESS" },
+  { label: "Group Loan", value: "GROUP_LOAN" },
+  { label: "Vehicle Loan", value: "VEHICLE" },
+  { label: "Unsecured Education Loan", value: "UNSECURED_EDUCATION" },
+  { label: "Loan Against Property", value: "LOAN_AGAINST_PROPERTY" }, // see note below
+  { label: "Loan Against Shares", value: "LOAN_AGAINST_SHARES" },
+  { label: "Gold Loan", value: "GOLD" },
+  { label: "Secured Education Loan", value: "SECURED_EDUCATION" },
+  { label: "Supply Chain Finance", value: "SUPPLY_CHAIN" },
+  { label: "Bill/Invoice Discounting", value: "BILL_INVOICE" },
+  { label: "Virtual Card", value: "VIRTUAL_CARD" },
+  { label: "Credit Line", value: "CREDIT_LINE" },
+  { label: "Agriculture Loan", value: "AGRICULTURE" },
+  { label: "Microfinance Loan", value: "MICROFINANCE" },
+  { label: "Equipment Financing", value: "EQUIPMENT" },
+  { label: "Medical Emergency Loan", value: "MEDICAL_EMERGENCY" },
 ];
 
 const REPAYMENT_FREQUENCIES = [
@@ -272,45 +273,6 @@ const InputBox = ({
   </div>
 );
 
-// const SelectBox = ({
-//   options,
-//   value,
-//   onChange,
-//   placeholder,
-//   prefix,
-//   disabled,
-// }) => (
-//   <div className="relative flex items-center group">
-//     {prefix && (
-//       <div className="absolute left-0 pl-4 flex items-center pointer-events-none z-10">
-//         <span className="text-slate-400 font-bold text-sm group-focus-within:text-primary-500 transition-colors duration-200">
-//           {prefix}
-//         </span>
-//       </div>
-//     )}
-//     <select
-//       value={value}
-//       onChange={onChange}
-//       disabled={disabled}
-//       className={`w-full bg-white border border-slate-300 text-slate-800 font-semibold text-sm rounded-xl focus:ring-[3px] focus:ring-primary-500/20 focus:border-primary-600 hover:border-slate-400 block p-3.5 shadow-sm transition-all duration-200 ease-in-out outline-none cursor-pointer appearance-none disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed ${prefix ? "pl-10" : ""}`}
-//     >
-//       {placeholder && (
-//         <option value="" disabled>
-//           {placeholder}
-//         </option>
-//       )}
-//       {options.map((opt, idx) => (
-//         <option key={idx} value={opt.value || opt}>
-//           {opt.label || opt}
-//         </option>
-//       ))}
-//     </select>
-//     <div className="absolute right-4 pointer-events-none text-slate-400 group-focus-within:text-primary-600 transition-colors duration-200">
-//       <Icons.ChevronDown />
-//     </div>
-//   </div>
-// );
-
 const SelectBox = ({
   options,
   value,
@@ -322,7 +284,9 @@ const SelectBox = ({
   <div className="relative flex items-center group">
     {prefix && (
       <div className="absolute left-0 pl-4 flex items-center pointer-events-none z-10">
-        <span className="text-slate-400 font-bold text-sm">{prefix}</span>
+        <span className="text-slate-400 font-bold text-sm group-focus-within:text-primary-500 transition-colors duration-200">
+          {prefix}
+        </span>
       </div>
     )}
 
@@ -330,26 +294,18 @@ const SelectBox = ({
       value={value}
       onChange={onChange}
       disabled={disabled}
-      className={`w-full bg-white border border-slate-300 text-slate-800 font-semibold text-sm rounded-xl p-3.5 appearance-none ${
-        prefix ? "pl-10" : ""
-      }`}
+      className={`w-full bg-white border border-slate-300 text-slate-800 font-semibold text-sm rounded-xl focus:ring-[3px] focus:ring-primary-500/20 focus:border-primary-600 hover:border-slate-400 block p-3.5 shadow-sm transition-all duration-200 ease-in-out outline-none cursor-pointer appearance-none disabled:bg-slate-50 disabled:text-slate-400 disabled:cursor-not-allowed ${prefix ? "pl-10" : ""}`}
     >
       {placeholder && (
         <option value="" disabled>
           {placeholder}
         </option>
       )}
-
-      {options.map((opt, idx) => {
-        const value = typeof opt === "object" ? opt.value : opt;
-        const label = typeof opt === "object" ? opt.label : opt;
-
-        return (
-          <option key={idx} value={value}>
-            {label}
-          </option>
-        );
-      })}
+      {options.map((opt, idx) => (
+        <option key={idx} value={opt.value || opt}>
+          {opt.label || opt}
+        </option>
+      ))}
     </select>
   </div>
 );
@@ -1213,16 +1169,13 @@ const EditProductForm = ({ product, onSave, onCancel }) => {
             </div>
             <div className="col-span-2">
               <FormGroup label="Loan Type">
-                <FormGroup label="Loan Type" required>
-                  <SelectBox
-                    placeholder="Select Loan Type"
-                    options={LOAN_TYPES} // already {value, label}
-                    value={form.loan_type}
-                    onChange={(e) =>
-                      setForm({ ...form, loan_type: e.target.value })
-                    }
-                  />
-                </FormGroup>
+                <SelectBox
+                  value={form.loan_type}
+                  onChange={(e) =>
+                    setForm({ ...form, loan_type: e.target.value })
+                  }
+                  options={LOAN_TYPES.map((t) => ({ label: t, value: t }))}
+                />
               </FormGroup>
             </div>
           </div>
@@ -1897,42 +1850,34 @@ const ProductManager = ({ product, onBack }) => {
 // ----------------------------------------------------------------------
 
 const CreateProductForm = ({ onCancel, onSuccess }) => {
-  // const [form, setForm] = useState({ name: "", loan_type: "Personal Loan (Unsecured)", min_amount: "", max_amount: "", min_tenure: "", max_tenure: "", is_active: true });
-
-  const [form, setForm] = useState({
-    product_name: "",
-    loan_type: "PERSONAL", // must match Django choice key
-    min_amount: "",
-    max_amount: "",
-    min_tenure: "",
-    max_tenure: "",
-  });
+  const [form, setForm] = useState({ 
+  name: "", 
+  loan_type: "PERSONAL", 
+  min_amount: "", 
+  max_amount: "", 
+  min_tenure: "", 
+  max_tenure: "", 
+  is_active: true 
+});
 
   const handleSubmit = async () => {
-    if (
-      !form.product_name ||
-      !form.loan_type ||
-      !form.min_amount ||
-      !form.max_amount ||
-      !form.min_tenure ||
-      !form.max_tenure
-    ) {
+    if (!form.name || !form.min_amount || !form.max_amount) {
       alert("Please fill in all required fields.");
       return;
     }
-
     try {
+      // await productLoanAPI.create(form);
       await productLoanAPI.create({
-        ...form,
+        product_name: form.name, // ✅ map name -> product_name
+        loan_type: form.loan_type,
         min_amount: Number(form.min_amount),
         max_amount: Number(form.max_amount),
-        min_tenure: Number(form.min_tenure),
-        max_tenure: Number(form.max_tenure),
+        min_tenure: Number(form.min_tenure || 0),
+        max_tenure: Number(form.max_tenure || 0),
       });
 
       onSuccess();
-    } catch (error) {
-      console.error(error?.response?.data);
+    } catch (e) {
       alert("Failed to create product");
     }
   };
@@ -1969,16 +1914,14 @@ const CreateProductForm = ({ onCancel, onSuccess }) => {
             <FormGroup label="Product Name" required>
               <InputBox
                 placeholder="e.g. Salaried Personal Loan 2025"
-                value={form.product_name}
-                onChange={(e) =>
-                  setForm({ ...form, product_name: e.target.value })
-                }
+                value={form.name}
+                onChange={(e) => setForm({ ...form, name: e.target.value })}
                 className="text-lg"
               />
             </FormGroup>
             <FormGroup label="Loan Type">
               <SelectBox
-                options={LOAN_TYPES.map((t) => ({ label: t, value: t }))}
+                options={LOAN_TYPES}
                 value={form.loan_type}
                 onChange={(e) =>
                   setForm({ ...form, loan_type: e.target.value })
