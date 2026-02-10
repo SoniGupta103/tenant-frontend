@@ -70,7 +70,7 @@ export default function Login() {
 
       console.log("Login response:", res.data);
 
-      // Save tokens correctly for remember/session
+      // Save tokens correctly for remember/sessions
       authService.saveTokens(res.data.access, res.data.refresh, remember);
 
       sessionStorage.setItem("tenant_id", res.data.tenant_id ?? 1); // TODO: Fallback 1 is not recommended for production, using here only for testing purpose for users modules
