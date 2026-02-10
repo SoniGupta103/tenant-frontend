@@ -8,6 +8,15 @@ const axiosInstance = axios.create({
   withCredentials: false,
 });
 
+// ✅ RELATIVE PATHS ONLY
+const noAuthUrls = [
+  "tenant/signup/",
+  "api/token/",
+  "api/token/refresh/",
+  "product/",
+  "locations/countries/",
+  "locations/states/",
+  "locations/cities/",
 // IMPORTANT: paths must be RELATIVE to baseURL
 const noAuthUrls = [
   "/token/",
@@ -19,10 +28,11 @@ axiosInstance.interceptors.request.use(
   (config) => {
     const token = authService.getAccessToken();
 
-    if (
-      token &&
-      !noAuthUrls.some((url) => config.url.startsWith(url))
-    ) {
+    const isNoAuth = noAuthUrls.some((url) =>
+      config.url?.startsWith(url)
+    );
+
+    if (token && !isNoAuth) {
       config.headers.Authorization = `Bearer ${token}`;
     }
 
@@ -35,13 +45,16 @@ axiosInstance.interceptors.request.use(
 axiosInstance.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (
-      error.response?.status === 401 &&
-      !noAuthUrls.some((url) => error.config.url.startsWith(url))
-    ) {
+    const isNoAuth = noAuthUrls.some((url) =>
+      error.config?.url?.startsWith(url)
+    );
+
+    // ✅ ONLY logout if token exists AND endpoint is protected
+    if (error.response?.status === 401 && !isNoAuth) {
       console.warn("🔐 Token expired → Logging out");
       authService.logout();
     }
+
     return Promise.reject(error);
   }
 );

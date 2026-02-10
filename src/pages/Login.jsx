@@ -63,7 +63,7 @@ export default function Login() {
 
     try {
       // Send login request
-      const res = await axios.post(`${BASE_URL}/api/v1/tenant/api/token/tenant/`, {
+      const res = await axios.post(`${BASE_URL}/api/token/`, {
         email: email.trim(), // keep exact casing from input
         password,
       });

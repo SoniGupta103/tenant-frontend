@@ -44,7 +44,7 @@ export default function Signup() {
   useEffect(() => {
     const fetchProducts = async () => {
       try {
-        const res = await axiosInstance.get("tenants/loan-products/");
+        const res = await axiosInstance.get("product/");
         setLoanProductOptions(res.data);
       } catch (err) {
         console.error("Error loading products", err);
@@ -108,7 +108,7 @@ export default function Signup() {
       return null;
     },
 
-    business_name: (v) => {
+    name: (v) => {
       if (!v) return "Business name is required";
       if (v.trim().length < 3) return "Minimum 3 characters required";
       if (!/^[a-zA-Z0-9 .&-]+$/.test(v)) return "Invalid characters used";
@@ -182,7 +182,7 @@ export default function Signup() {
     errors.pincode = validators.pincode(pincode);
     errors.state = validators.state(state);
     errors.country = validators.country(country);
-    errors.business_name = validators.business_name(businessName);
+    errors.name = validators.name(businessName);
     errors.cin = validators.cin(cin);
     errors.pan = validators.pan(pan);
     errors.gstin = validators.gstin(gstin);
@@ -197,7 +197,7 @@ export default function Signup() {
 
     // Remove null values
     Object.keys(errors).forEach(
-      (key) => errors[key] === null && delete errors[key]
+      (key) => errors[key] === null && delete errors[key],
     );
 
     if (Object.keys(errors).length > 0) {
@@ -209,8 +209,8 @@ export default function Signup() {
 
     try {
       console.log("Sending signup request...");
-      const response = await axiosInstance.post("tenants/signup/", {
-        business_name: businessName.trim(),
+      const response = await axiosInstance.post("tenant/signup/", {
+        name: businessName.trim(),
         email: email.trim().toLowerCase(),
         password,
         mobile_no: mobile,
@@ -227,15 +227,16 @@ export default function Signup() {
         users_count: parseInt(usersCount),
         subscription_type: subscriptionType,
       });
-
+      
+      
       console.log("Signup successful");
-
+      
       // Store user data in localStorage for verification page
       localStorage.setItem("signup_email", email.trim().toLowerCase());
       localStorage.setItem("signup_mobile", mobile);
       localStorage.setItem(
         "signup_userId",
-        response.data.id || response.data.user_id || response.data.tenant_id
+        response.data.id || response.data.user_id || response.data.tenant_id,
       );
 
       // Show success message before redirecting
@@ -284,7 +285,7 @@ export default function Signup() {
         console.error("Error fetching countries", err);
       }
     };
-    fetchCountries();
+    // fetchCountries();
   }, []);
 
   useEffect(() => {
@@ -295,7 +296,7 @@ export default function Signup() {
     const fetchStates = async () => {
       try {
         const res = await axiosInstance.get(
-          `locations/states/?country=${country}`
+          `locations/states/?country=${country}`,
         );
         setStatesList(res.data);
         setState("");
@@ -304,7 +305,7 @@ export default function Signup() {
         console.error("Error fetching states", err);
       }
     };
-    fetchStates();
+    // fetchStates();
   }, [country]);
 
   useEffect(() => {
@@ -321,7 +322,7 @@ export default function Signup() {
         console.error("Error fetching cities", err);
       }
     };
-    fetchCities();
+    // fetchCities();
   }, [state]);
 
   const MultiSelectDropdown = ({
@@ -385,18 +386,18 @@ export default function Signup() {
           <div className="absolute z-50 w-full mt-2 bg-white border border-gray-200 rounded-md shadow-xl max-h-60 overflow-y-auto">
             {options.map((option) => (
               <div
-                key={option.id || option.name}
+                key={option.id || option.product_name}
                 className="px-4 py-3 hover:bg-gray-50 cursor-pointer flex items-center gap-3 transition-colors border-b border-gray-50 last:border-0"
-                onClick={() => toggleOption(option.name)}
+                onClick={() => toggleOption(option.product_name)}
               >
                 <div
                   className={`w-5 h-5 rounded border flex items-center justify-center ${
-                    selected.includes(option.name)
+                    selected.includes(option.product_name)
                       ? "bg-blue-600 border-blue-600"
                       : "border-gray-300 bg-white"
                   }`}
                 >
-                  {selected.includes(option.name) && (
+                  {selected.includes(option.product_name) && (
                     <svg
                       className="w-3.5 h-3.5 text-white"
                       viewBox="0 0 24 24"
@@ -413,7 +414,7 @@ export default function Signup() {
                   )}
                 </div>
                 <span className="text-sm font-medium text-gray-700">
-                  {option.name}
+                  {option.product_name}
                 </span>
               </div>
             ))}
@@ -570,72 +571,40 @@ export default function Signup() {
                   </div>
                 </div>
 
-                {/* COUNTRY */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">
-                    Country <span className="text-red-500">*</span>
+                <div className="flex flex-col gap-1">
+                  <label className="text-sm font-medium text-gray-700">
+                    Country
                   </label>
-                  <select
+                  <input
+                    type="text"
                     value={country}
                     onChange={(e) => setCountry(e.target.value)}
-                    className={`mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-3 px-4 focus:ring-primary-500 focus:border-primary-500 sm:text-sm ${
-                      formErrors.country ? "border-red-300" : ""
-                    }`}
-                  >
-                    <option value="">Select Country</option>
-                    {countriesList.map((c) => (
-                      <option key={c.id} value={c.name}>
-                        {c.name}
-                      </option>
-                    ))}
-                  </select>
-                  <FieldError error={formErrors.country} />
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
                 </div>
 
-                {/* STATE */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">
-                    State <span className="text-red-500">*</span>
+                <div className="flex flex-col gap-1">
+                  <label className="text-sm font-medium text-gray-700">
+                    State
                   </label>
-                  <select
+                  <input
+                    type="text"
                     value={state}
                     onChange={(e) => setState(e.target.value)}
-                    disabled={!country || statesList.length === 0}
-                    className={`mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-3 px-4 focus:ring-primary-500 focus:border-primary-500 sm:text-sm disabled:bg-gray-100 ${
-                      formErrors.state ? "border-red-300" : ""
-                    }`}
-                  >
-                    <option value="">Select State</option>
-                    {statesList.map((s) => (
-                      <option key={s.id} value={s.name}>
-                        {s.name}
-                      </option>
-                    ))}
-                  </select>
-                  <FieldError error={formErrors.state} />
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
                 </div>
 
-                {/* CITY */}
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">
-                    City <span className="text-red-500">*</span>
+                <div className="flex flex-col gap-1">
+                  <label className="text-sm font-medium text-gray-700">
+                    City
                   </label>
-                  <select
+                  <input
+                    type="text"
                     value={city}
                     onChange={(e) => setCity(e.target.value)}
-                    disabled={!state || citiesList.length === 0}
-                    className={`mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-3 px-4 focus:ring-primary-500 focus:border-primary-500 sm:text-sm disabled:bg-gray-100 ${
-                      formErrors.city ? "border-red-300" : ""
-                    }`}
-                  >
-                    <option value="">Select City</option>
-                    {citiesList.map((cityItem) => (
-                      <option key={cityItem.id} value={cityItem.name}>
-                        {cityItem.name}
-                      </option>
-                    ))}
-                  </select>
-                  <FieldError error={formErrors.city} />
+                    className="w-full rounded-lg border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
                 </div>
 
                 {/* PINCODE */}
@@ -677,24 +646,24 @@ export default function Signup() {
                 {/* BUSINESS NAME */}
                 <div className="sm:col-span-2">
                   <label
-                    htmlFor="business_name"
+                    htmlFor="name"
                     className="block text-sm font-medium text-gray-700"
                   >
                     Business Name <span className="text-red-500">*</span>
                   </label>
                   <div className="mt-1">
                     <input
-                      id="business_name"
-                      name="business_name"
+                      id="name"
+                      name="name"
                       type="text"
                       placeholder="e.g. ABC Finance Pvt Ltd"
                       value={businessName}
                       onChange={(e) => setBusinessName(e.target.value)}
                       className={`block w-full border-gray-300 rounded-md shadow-sm py-3 px-4 focus:ring-primary-500 focus:border-primary-500 sm:text-sm ${
-                        formErrors.business_name ? "border-red-300" : ""
+                        formErrors.name ? "border-red-300" : ""
                       }`}
                     />
-                    <FieldError error={formErrors.business_name} />
+                    <FieldError error={formErrors.name} />
                   </div>
                 </div>
 
@@ -734,7 +703,9 @@ export default function Signup() {
                       value={cin}
                       onChange={(e) =>
                         setCin(
-                          e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "")
+                          e.target.value
+                            .toUpperCase()
+                            .replace(/[^A-Z0-9]/g, ""),
                         )
                       }
                       className={`block w-full border-gray-300 rounded-md shadow-sm py-3 px-4 focus:ring-primary-500 focus:border-primary-500 sm:text-sm ${
@@ -762,7 +733,9 @@ export default function Signup() {
                       value={pan}
                       onChange={(e) =>
                         setPan(
-                          e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "")
+                          e.target.value
+                            .toUpperCase()
+                            .replace(/[^A-Z0-9]/g, ""),
                         )
                       }
                       className={`block w-full border-gray-300 rounded-md shadow-sm py-3 px-4 focus:ring-primary-500 focus:border-primary-500 sm:text-sm ${
@@ -790,7 +763,9 @@ export default function Signup() {
                       value={gstin}
                       onChange={(e) =>
                         setGstin(
-                          e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "")
+                          e.target.value
+                            .toUpperCase()
+                            .replace(/[^A-Z0-9]/g, ""),
                         )
                       }
                       className={`block w-full border-gray-300 rounded-md shadow-sm py-3 px-4 focus:ring-primary-500 focus:border-primary-500 sm:text-sm ${

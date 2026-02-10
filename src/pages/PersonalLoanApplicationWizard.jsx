@@ -176,14 +176,14 @@ export default function PersonalLoanApplicationWizard() {
   // ------------------------------------------------------------------------
   const { productId } = useParams();
   const [isMortgage, setIsMortgage] = useState(
-    productId && productId.toString().toUpperCase().includes("MORTGAGE")
+    productId && productId.toString().toUpperCase().includes("MORTGAGE"),
   );
   const [isBusiness, setIsBusiness] = useState(false);
   const [isPersonal, setIsPersonal] = useState(
-    productId && productId.toString().toUpperCase().includes("PERSONAL")
+    productId && productId.toString().toUpperCase().includes("PERSONAL"),
   );
   const [isHome, setIsHome] = useState(
-    productId && productId.toString().toUpperCase().includes("HOME")
+    productId && productId.toString().toUpperCase().includes("HOME"),
   );
 
   useEffect(() => {
@@ -213,7 +213,7 @@ export default function PersonalLoanApplicationWizard() {
             p.display_name,
           ];
           return candidates.some(
-            (c) => c && String(c).toUpperCase().includes("MORTGAGE")
+            (c) => c && String(c).toUpperCase().includes("MORTGAGE"),
           );
         });
 
@@ -224,7 +224,7 @@ export default function PersonalLoanApplicationWizard() {
           setIsMortgage(
             text.includes("MORTGAGE") ||
               text.includes("PROPERTY") ||
-              text.includes("LAP")
+              text.includes("LAP"),
           );
           setIsBusiness(text.includes("BUSINESS"));
           setIsPersonal(text.includes("PERSONAL"));
@@ -456,85 +456,91 @@ export default function PersonalLoanApplicationWizard() {
   };
 
   // ✅ UPDATED HANDLER: Uses FormData and Dynamic IDs
-  const handleSubmitApplication = async () => {
-    // Basic doc validation
-    if (!formData.doc_identity || !formData.doc_bank) {
-      alert("Please upload at least Identity Proof and Bank Statement.");
-      return;
+const handleSubmitApplication = async () => {
+  // 0. Mandatory document validation
+  if (!formData.doc_identity || !formData.doc_bank) {
+    alert("Please upload at least Identity Proof and Bank Statement.");
+    return;
+  }
+
+  // Final validation (step 4 is last real step)
+  if (!validateStep(4)) return;
+
+  setLoading(true);
+
+  try {
+    // 1. Prepare FormData
+    const formDataToSend = new FormData();
+
+    // 2. Append non-file fields
+    Object.entries(formData).forEach(([key, value]) => {
+      if (
+        !key.startsWith("doc_") &&
+        value !== null &&
+        value !== undefined &&
+        value !== ""
+      ) {
+        formDataToSend.append(key, value);
+      }
+    });
+
+    // 3. Append file fields
+    Object.entries(formData).forEach(([key, value]) => {
+      if (key.startsWith("doc_") && value instanceof File) {
+        formDataToSend.append(key, value);
+      }
+    });
+
+    // 4. Resolve IDs (STRICT)
+    const tenantId = Number(localStorage.getItem("tenant_id"));
+    const customerId = Number(localStorage.getItem("customer_id"));
+    const resolvedProductId = Number(productId); // ✅ FROM useParams
+
+    if (
+      !Number.isInteger(tenantId) ||
+      !Number.isInteger(customerId) ||
+      !Number.isInteger(resolvedProductId)
+    ) {
+      throw new Error("Invalid tenant, customer, or product ID");
     }
 
-    if (!validateStep(5)) {
-      // fallback validation
-      return;
-    }
+    // 5. Append Foreign Keys
+    formDataToSend.append("tenant", tenantId);
+    formDataToSend.append("customer", customerId);
+    formDataToSend.append("product", resolvedProductId);
 
-    setLoading(true);
-    try {
-      // 1. Create FormData object (Required for File Uploads)
-      const formDataToSend = new FormData();
+    // 6. Submit
+    await loanApplicationAPI.create(formDataToSend);
 
-      // 2. Append Standard Fields (Convert numbers where needed)
-      Object.keys(formData).forEach((key) => {
-        // Skip file objects initially, handle specifically below
-        if (
-          !key.startsWith("doc_") &&
-          formData[key] !== null &&
-          formData[key] !== undefined
-        ) {
-          formDataToSend.append(key, formData[key]);
-        }
-      });
+    setSubmitStatus("success");
+  } catch (error) {
+    console.error("Submission Failed:", error);
 
-      // 3. Append all files (keys starting with 'doc_')
-      Object.keys(formData).forEach((key) => {
-        if (key.startsWith("doc_") && formData[key]) {
-          formDataToSend.append(key, formData[key]);
-        }
-      });
-
-      // 4. Handle Context IDs (Fetch from localStorage or default to 1)
-      const tenantId = localStorage.getItem("tenant_id") || 1;
-      const customerId = localStorage.getItem("user_id") || 1;
-      const resolvedProductId = Number(productId) || productId || 1;
-
-      formDataToSend.append("tenant", tenantId);
-      formDataToSend.append("product", resolvedProductId);
-      formDataToSend.append("customer", customerId);
-
-      // 5. Call Backend
-      // Note: axios automatically sets 'Content-Type': 'multipart/form-data' when sending FormData
-      await loanApplicationAPI.create(formDataToSend);
-
-      setSubmitStatus("success");
-    } catch (error) {
-      console.error("Submission Failed:", error);
-
-      let errorMsg = "Unknown Error";
-      if (error.response?.data) {
-        const data = error.response.data;
-        if (data.detail) {
-          errorMsg = data.detail;
-        } else {
-          // Field specific errors
-          errorMsg = Object.entries(data)
+    let errorMsg = "Submission failed";
+    if (error.response?.data) {
+      const data = error.response.data;
+      errorMsg = data.detail
+        ? data.detail
+        : Object.entries(data)
             .map(
               ([field, msgs]) =>
                 `${field.toUpperCase()}: ${
                   Array.isArray(msgs) ? msgs.join(", ") : msgs
-                }`
+                }`,
             )
             .join("\n");
-        }
-      } else if (error.message) {
-        errorMsg = error.message;
-      }
-
-      alert("Submission Failed:\n" + errorMsg);
-      setSubmitStatus("error");
-    } finally {
-      setLoading(false);
+    } else if (error.message) {
+      errorMsg = error.message;
     }
-  };
+
+    alert("Submission Failed:\n" + errorMsg);
+    setSubmitStatus("error");
+  } finally {
+    setLoading(false);
+  }
+};
+
+
 
   // ------------------------------------------------------------------------
   // 4. MAIN RENDER
