@@ -55,6 +55,7 @@ import Rules from "./pages/Rules.jsx";
 import Categories from "./pages/Categories.jsx";
 import Reports from "./pages/Reports.jsx";
 import ChannelPartners from "./pages/ChannelPartners.jsx";
+import ApiProviders from "./pages/ApiProviders.jsx"; // ✅ NEW: API Providers
 import MySubscription from "./pages/MySubscription.jsx";
 import ThirdPartyUsers from "./pages/ThirdPartyUsers.jsx";
 
@@ -241,10 +242,21 @@ function AppContent() {
             }
           />
 
+          {/* ⭐ CHANNEL PARTNERS - Updated Routes */}
           <Route
             path="/channel-partners"
+            element={<Navigate to="/channel-partners/sales" replace />}
+          />
+          <Route
+            path="/channel-partners/sales"
             element={
               isLoggedIn() ? <ChannelPartners /> : <Navigate to="/login" />
+            }
+          />
+          <Route
+            path="/channel-partners/api-providers"
+            element={
+              isLoggedIn() ? <ApiProviders /> : <Navigate to="/login" />
             }
           />
 
@@ -344,4 +356,3 @@ export default function App() {
     </Router>
   );
 }
-

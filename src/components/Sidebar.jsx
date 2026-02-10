@@ -1,4 +1,5 @@
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useState } from "react";
 import {
   HomeIcon,
   ServerStackIcon,
@@ -21,9 +22,11 @@ import {
   BuildingLibraryIcon,
   CalendarDaysIcon,
   DocumentTextIcon,
-  // ✅ NEW ICONS for Support & Training
   TicketIcon,
-  AcademicCapIcon
+  AcademicCapIcon,
+  ChevronDownIcon,
+  ChevronRightIcon,
+  CloudIcon,
 } from "@heroicons/react/24/outline";
 
 const items = [
@@ -47,17 +50,28 @@ const items = [
   { path: "/disbursements", label: "Disbursement Queue", icon: CurrencyRupeeIcon },
   
   // Operational: LMS & Collections
-  { path: "/loan-accounts", label: "Loan Accounts (LMS)", icon: BanknotesIcon }, // ✅ Link to LoanAccount (Phase 8)
+  { path: "/loan-accounts", label: "Loan Accounts (LMS)", icon: BanknotesIcon },
   { path: "/collections", label: "Collections", icon: ExclamationTriangleIcon },
 
   // Support & Training
-  { path: "/support", label: "Support Tickets", icon: TicketIcon }, // ✅ Phase 9
-  { path: "/training", label: "Training Academy", icon: AcademicCapIcon }, // ✅ Phase 9
+  { path: "/support", label: "Support Tickets", icon: TicketIcon },
+  { path: "/training", label: "Training Academy", icon: AcademicCapIcon },
 
   // Admin & Settings
   { path: "/my-subscription", label: "My Subscription", icon: CreditCardIcon },
   { path: "/users", label: "Users", icon: UserCircleIcon },
-  { path: "/channel-partners", label: "Channel Partners", icon: ArrowsRightLeftIcon },
+  
+  // Channel Partners - with submenu
+  { 
+    path: "/channel-partners", 
+    label: "Channel Partners", 
+    icon: ArrowsRightLeftIcon,
+    submenu: [
+      { path: "/channel-partners/sales", label: "Sales Partners", icon: ArrowsRightLeftIcon },
+      { path: "/channel-partners/api-providers", label: "API Providers", icon: CloudIcon },
+    ]
+  },
+  
   { path: "/third-party-users", label: "Third Party Users", icon: DocumentMagnifyingGlassIcon },
   { path: "/roles_permissions", label: "Roles & Permissions", icon: KeyIcon },
   { path: "/internal-team-dashboards", label: "Internal Dashboards", icon: Squares2X2Icon },
@@ -69,9 +83,20 @@ export default function Sidebar() {
   const location = useLocation();
   const navigate = useNavigate();
   const activePath = location.pathname;
+  const [expandedMenus, setExpandedMenus] = useState({});
 
   // Helper to determine active state
-  const isActive = (path) => path === "/" ? activePath === "/" : activePath.startsWith(path);
+  const isActive = (path) => {
+    if (path === "/") return activePath === "/";
+    return activePath.startsWith(path);
+  };
+
+  const toggleSubmenu = (path) => {
+    setExpandedMenus(prev => ({
+      ...prev,
+      [path]: !prev[path]
+    }));
+  };
 
   const handleLogout = () => {
     localStorage.removeItem("access");
@@ -95,19 +120,63 @@ export default function Sidebar() {
 
       {/* Navigation Items */}
       <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-1">
-        {items.map(({ path, label, icon: Icon }) => (
-          <Link
-            key={path}
-            to={path}
-            className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-xl transition-all duration-200 ${
-              isActive(path)
-                ? "text-primary-700 bg-primary-50 shadow-sm"
-                : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-            }`}
-          >
-            <Icon className={`h-5 w-5 ${isActive(path) ? "text-primary-600" : "text-slate-400"}`} />
-            <span className="whitespace-nowrap">{label}</span>
-          </Link>
+        {items.map(({ path, label, icon: Icon, submenu }) => (
+          <div key={path}>
+            {submenu ? (
+              // Parent menu item with submenu
+              <>
+                <button
+                  onClick={() => toggleSubmenu(path)}
+                  className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-xl transition-all duration-200 ${
+                    isActive(path)
+                      ? "text-primary-700 bg-primary-50 shadow-sm"
+                      : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                  }`}
+                >
+                  <Icon className={`h-5 w-5 ${isActive(path) ? "text-primary-600" : "text-slate-400"}`} />
+                  <span className="whitespace-nowrap flex-1 text-left">{label}</span>
+                  {expandedMenus[path] ? (
+                    <ChevronDownIcon className="h-4 w-4" />
+                  ) : (
+                    <ChevronRightIcon className="h-4 w-4" />
+                  )}
+                </button>
+                
+                {/* Submenu items */}
+                {expandedMenus[path] && (
+                  <div className="ml-4 mt-1 space-y-1">
+                    {submenu.map(({ path: subPath, label: subLabel, icon: SubIcon }) => (
+                      <Link
+                        key={subPath}
+                        to={subPath}
+                        className={`w-full flex items-center gap-3 px-4 py-2 text-sm font-medium rounded-xl transition-all duration-200 ${
+                          activePath === subPath
+                            ? "text-primary-700 bg-primary-50 shadow-sm"
+                            : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                        }`}
+                      >
+                        <SubIcon className={`h-4 w-4 ${activePath === subPath ? "text-primary-600" : "text-slate-400"}`} />
+                        <span className="whitespace-nowrap">{subLabel}</span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
+              </>
+            ) : (
+              // Regular menu item
+              <Link
+                to={path}
+                className={`w-full flex items-center gap-3 px-4 py-2.5 text-sm font-medium rounded-xl transition-all duration-200 ${
+                  isActive(path)
+                    ? "text-primary-700 bg-primary-50 shadow-sm"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+                }`}
+              >
+                <Icon className={`h-5 w-5 ${isActive(path) ? "text-primary-600" : "text-slate-400"}`} />
+                <span className="whitespace-nowrap">{label}</span>
+              </Link>
+            )}
+          </div>
         ))}
       </nav>
 
