@@ -115,7 +115,7 @@ export const overtimeAPI = {
     axiosInstance.patch(`${OVERTIME}${id}/`, payload),
 };
 
-const BASE = "/finance/";
+const BASE = "finance/";
 
 export const calendarAPI = {
   // Financial Years

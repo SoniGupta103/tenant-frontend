@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
-import { calendarAPI } from "../services/calendarService"; // ensure this is correct
+import { calendarAPI } from "../services/calendarService";
 
 export default function Calendar() {
   // -------------------- STATES --------------------
@@ -11,80 +11,91 @@ export default function Calendar() {
   const [overtimeSettings, setOvertimeSettings] = useState([]);
   const [assessmentYears, setAssessmentYears] = useState([]);
 
-  const [modals, setModals] = useState({ fy: false, rp: false, h: false, wd: false, wh: false, ot: false, ay: false });
+  const [modals, setModals] = useState({ 
+    fy: false, 
+    rp: false, 
+    h: false, 
+    wd: false, 
+    wh: false, 
+    ot: false, 
+    ay: false 
+  });
 
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
 
   const [fyForm, setFyForm] = useState({
-    name: "",
     start: "",
     end: "",
-    status: "Active",
-    created_by: "", // Will be set from current user
+    status: "active",
   });
+  
   const [rpForm, setRpForm] = useState({ name: "", start: "", end: "" });
   const [hForm, setHForm] = useState({ title: "", date: "" });
   const [wdForm, setWdForm] = useState({ days: [] });
   const [whForm, setWhForm] = useState({ start_time: "", end_time: "" });
   const [otForm, setOtForm] = useState({ enable_overtime: false, rate_multiplier: 1.5 });
   const [ayForm, setAyForm] = useState({ 
-    name: "", 
-    start: "", 
-    end: "", 
-    status: "Active",
-    linked_fy_id: null,
-    created_by: "",
-    // Additional fields based on the detailed requirements
-    financial_eligibility_years: 3, // Default to 3 years for income verification
+    financial_year: null,
+    status: "active",
+    financial_eligibility_years: 3,
     document_compliance_required: true,
     credit_assessment_enabled: true,
-    itr_years_required: 3, // Default to 3 years for ITR verification
-    loan_type_specific: false, // Can be configured based on loan type
-    borrower_type_specific: false // Can be configured based on borrower type
+    itr_years_required: 3,
+    loan_type_specific: false,
+    borrower_type_specific: false
   });
 
   // -------------------- COUNTS --------------------
   const fyCounts = useMemo(
     () => ({
-      Active: (financialYears || []).filter((f) => f?.is_active).length,
-      Inactive: (financialYears || []).filter((f) => !f?.is_active).length,
+      Active: (financialYears || []).filter((f) => f?.status === "active").length,
+      Inactive: (financialYears || []).filter((f) => f?.status === "inactive").length,
     }),
     [financialYears]
   );
 
   const ayCounts = useMemo(
     () => ({
-      Active: (assessmentYears || []).filter((a) => a?.is_active).length,
-      Inactive: (assessmentYears || []).filter((a) => !a?.is_active).length,
+      Active: (assessmentYears || []).filter((a) => a?.status === "active").length,
+      Inactive: (assessmentYears || []).filter((a) => a?.status === "inactive").length,
     }),
     [assessmentYears]
   );
 
-  const statusBadge = (s) =>
-    s
+  const statusBadge = (status) =>
+    status === "active"
       ? "inline-flex px-2 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800"
       : "inline-flex px-2 py-1 rounded-full text-xs font-semibold bg-red-100 text-red-800";
 
   // -------------------- FETCH ALL DATA --------------------
   useEffect(() => {
-    const loadData = async () => {
-      setLoading(true);
-      try {
-        await Promise.all([
-          loadFinancialYears(),
-          loadReportingPeriods(),
-          loadHolidays(),
-          loadAssessmentYears()
-        ]);
-      } catch (error) {
-        console.error("Error loading calendar data:", error);
-      } finally {
-        setLoading(false);
-      }
-    };
-    
-    loadData();
+    loadAllData();
   }, []);
+
+  const loadAllData = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      await Promise.all([
+        loadFinancialYears(),
+        loadReportingPeriods(),
+        loadHolidays(),
+        loadAssessmentYears()
+      ]);
+    } catch (error) {
+      console.error("Error loading calendar data:", error);
+      
+      // Check if it's a network error
+      if (error.code === 'ERR_NETWORK' || error.message === 'Network Error') {
+        setError("Cannot connect to the server. Please ensure the Django backend is running on http://127.0.0.1:8000");
+      } else {
+        setError("Failed to load calendar data. Please refresh the page.");
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const loadFinancialYears = async () => {
     try {
@@ -93,7 +104,7 @@ export default function Calendar() {
     } catch (err) {
       console.error("Error loading FY:", err);
       setFinancialYears([]);
-      throw err; // Re-throw to be caught by Promise.all
+      throw err; // Propagate to parent handler
     }
   };
 
@@ -130,129 +141,44 @@ export default function Calendar() {
     }
   };
 
-  // -------------------- CREATE OPERATIONS --------------------
-  const saveFinancialYear = () => {
-    if (!fyForm.name || !fyForm.start || !fyForm.end) {
-      alert("Please fill all mandatory fields");
-      return;
-    }
-
-    // Validate that FY follows Indian fiscal year (April to March)
-    const startDate = new Date(fyForm.start);
-    const endDate = new Date(fyForm.end);
-    
-    if (startDate.getMonth() !== 3 || startDate.getDate() !== 1) { // 3 = April (0-indexed)
-      alert("Financial Year must start on April 1st");
-      return;
-    }
-    
-    if (endDate.getMonth() !== 2 || endDate.getDate() !== 31) { // 2 = March (0-indexed)
-      alert("Financial Year must end on March 31st");
-      return;
-    }
-
-    // Check if there's already an active FY
-    const hasActiveFY = financialYears.some(fy => fy.is_active && fy.status === "Active");
-    if (fyForm.status === "Active" && hasActiveFY) {
-      alert("Only one Financial Year can be Active at a time. Please deactivate the existing active FY first.");
-      return;
-    }
-
-    const payload = {
-  start_date: fyForm.start,
-  end_date: fyForm.end,
-  status: fyForm.status.toLowerCase(), // "active" | "inactive"
-};
-
-    calendarAPI
-      .createFinancialYear(payload)
-      .then((res) => {
-        setFinancialYears([...financialYears, res.data]);
-        setModals((m) => ({ ...m, fy: false }));
-        
-        // Auto-create corresponding Assessment Year
-        const startYear = parseInt(fyForm.start.split('-')[0]);
-        const endYear = parseInt(fyForm.end.split('-')[0]);
-        const ayName = `AY ${startYear}-${endYear}`;
-        const ayStart = new Date(endDate);
-        ayStart.setDate(ayStart.getDate() + 1); // Start AY the day after FY ends
-        const ayEnd = new Date(ayStart);
-        ayEnd.setFullYear(ayEnd.getFullYear() + 1);
-        ayEnd.setDate(ayEnd.getDate() - 1); // End AY the day before next AY starts
-        
-        const ayPayload = {
-          name: ayName,
-          start: ayStart.toISOString().split('T')[0],
-          end: ayEnd.toISOString().split('T')[0],
-          is_active: fyForm.status === "Active",
-          linked_fy_id: res.data.id,
-          financial_eligibility_years: 3,
-          document_compliance_required: true,
-          credit_assessment_enabled: true,
-          itr_years_required: 3
-        };
-        
-        calendarAPI
-          .createAssessmentYear(ayPayload)
-          .then((ayRes) => {
-            setAssessmentYears([...assessmentYears, ayRes.data]);
-          })
-          .catch((err) => console.error("Auto AY creation error:", err));
-      })
-      .catch((err) => {
-        console.error("FY create error:", err);
-        if (err.response) console.error("Backend response:", err.response.data);
-      });
-  };
-
-  // Function to auto-generate FY name from start date
+  // -------------------- HELPER FUNCTIONS --------------------
   const generateFYName = (startDate) => {
     if (!startDate) return "";
-    
     const startYear = new Date(startDate).getFullYear();
     const endYear = startYear + 1;
     const endYearShort = endYear.toString().slice(-2);
-    
     return `FY ${startYear}-${endYearShort}`;
   };
 
-  // Function to auto-calculate end date from start date
   const calculateEndDate = (startDate) => {
     if (!startDate) return "";
-    
     const start = new Date(startDate);
     const endYear = start.getFullYear() + 1;
     return `${endYear}-03-31`;
   };
 
-  // Function to auto-generate AY name from linked FY
   const generateAYName = (linkedFyId) => {
     if (!linkedFyId) return "";
-    
-    const linkedFY = financialYears.find(fy => fy.id === linkedFyId);
+    const linkedFY = financialYears.find(fy => fy.id === parseInt(linkedFyId));
     if (!linkedFY) return "";
-    
-    const startYear = parseInt(linkedFY.start.split('-')[0]) + 1;
-    const endYear = parseInt(linkedFY.end.split('-')[0]) + 1;
+    const startYear = parseInt(linkedFY.start_date.split('-')[0]) + 1;
+    const endYear = parseInt(linkedFY.end_date.split('-')[0]) + 1;
     const endYearShort = endYear.toString().slice(-2);
-    
     return `AY ${startYear}-${endYearShort}`;
   };
 
-  // Function to auto-calculate AY dates from linked FY
   const calculateAYDates = (linkedFyId) => {
     if (!linkedFyId) return { start: "", end: "" };
-    
-    const linkedFY = financialYears.find(fy => fy.id === linkedFyId);
+    const linkedFY = financialYears.find(fy => fy.id === parseInt(linkedFyId));
     if (!linkedFY) return { start: "", end: "" };
     
-    const fyEndDate = new Date(linkedFY.end);
+    const fyEndDate = new Date(linkedFY.end_date);
     const ayStartDate = new Date(fyEndDate);
-    ayStartDate.setDate(ayStartDate.getDate() + 1); // Start AY the day after FY ends
+    ayStartDate.setDate(ayStartDate.getDate() + 1);
     
     const ayEndDate = new Date(ayStartDate);
     ayEndDate.setFullYear(ayEndDate.getFullYear() + 1);
-    ayEndDate.setDate(ayEndDate.getDate() - 1); // End AY the day before next AY starts
+    ayEndDate.setDate(ayEndDate.getDate() - 1);
     
     return {
       start: ayStartDate.toISOString().split('T')[0],
@@ -260,7 +186,72 @@ export default function Calendar() {
     };
   };
 
-  const saveReportingPeriod = () => {
+  // -------------------- CREATE OPERATIONS --------------------
+  const saveFinancialYear = async () => {
+    if (!fyForm.start || !fyForm.end) {
+      alert("Please fill all mandatory fields");
+      return;
+    }
+
+    const startDate = new Date(fyForm.start);
+    const endDate = new Date(fyForm.end);
+    
+    if (startDate.getMonth() !== 3 || startDate.getDate() !== 1) {
+      alert("Financial Year must start on April 1st");
+      return;
+    }
+    
+    if (endDate.getMonth() !== 2 || endDate.getDate() !== 31) {
+      alert("Financial Year must end on March 31st");
+      return;
+    }
+
+    const hasActiveFY = financialYears.some(fy => fy.status === "active");
+    if (fyForm.status === "active" && hasActiveFY) {
+      alert("Only one Financial Year can be Active at a time. Please deactivate the existing active FY first.");
+      return;
+    }
+
+    const payload = {
+      start_date: fyForm.start,
+      end_date: fyForm.end,
+      status: fyForm.status.toLowerCase(),
+    };
+
+    try {
+      const res = await calendarAPI.createFinancialYear(payload);
+      await loadFinancialYears();
+      setModals((m) => ({ ...m, fy: false }));
+      alert("Financial Year created successfully!");
+    } catch (err) {
+      console.error("FY create error:", err);
+      
+      // Better error handling
+      if (err.code === 'ERR_NETWORK') {
+        alert("Cannot connect to server. Please ensure Django is running on http://127.0.0.1:8000");
+      } else if (err.response?.data) {
+        const errorData = err.response.data;
+        let errorMsg = "Error creating Financial Year:\n";
+        
+        if (errorData.error) {
+          errorMsg += errorData.error;
+          if (errorData.detail) {
+            errorMsg += "\n" + (typeof errorData.detail === 'object' 
+              ? JSON.stringify(errorData.detail, null, 2) 
+              : errorData.detail);
+          }
+        } else {
+          errorMsg += JSON.stringify(errorData, null, 2);
+        }
+        
+        alert(errorMsg);
+      } else {
+        alert("Error creating Financial Year. Please try again.");
+      }
+    }
+  };
+
+  const saveReportingPeriod = async () => {
     if (!rpForm.name || !rpForm.start || !rpForm.end) {
       alert("Please fill all fields");
       return;
@@ -268,20 +259,26 @@ export default function Calendar() {
 
     const payload = {
       name: rpForm.name,
-      start: rpForm.start,
-      end: rpForm.end,
+      start_date: rpForm.start,
+      end_date: rpForm.end,
     };
 
-    calendarAPI
-      .createReportingPeriod(payload)
-      .then((res) => {
-        setReportingPeriods([...reportingPeriods, res.data]);
-        setModals((m) => ({ ...m, rp: false }));
-      })
-      .catch((err) => console.error("RP create error:", err));
+    try {
+      await calendarAPI.createReportingPeriod(payload);
+      await loadReportingPeriods();
+      setModals((m) => ({ ...m, rp: false }));
+      alert("Reporting Period created successfully!");
+    } catch (err) {
+      console.error("RP create error:", err);
+      if (err.code === 'ERR_NETWORK') {
+        alert("Cannot connect to server. Please ensure Django is running.");
+      } else {
+        alert("Error creating Reporting Period: " + (err.response?.data?.detail || err.message));
+      }
+    }
   };
 
-  const saveHoliday = () => {
+  const saveHoliday = async () => {
     if (!hForm.title || !hForm.date) {
       alert("Please fill all fields");
       return;
@@ -289,13 +286,19 @@ export default function Calendar() {
 
     const payload = { title: hForm.title, date: hForm.date };
 
-    calendarAPI
-      .createHoliday(payload)
-      .then((res) => {
-        setHolidays([...holidays, res.data]);
-        setModals((m) => ({ ...m, h: false }));
-      })
-      .catch((err) => console.error("Holiday create error:", err));
+    try {
+      await calendarAPI.createHoliday(payload);
+      await loadHolidays();
+      setModals((m) => ({ ...m, h: false }));
+      alert("Holiday created successfully!");
+    } catch (err) {
+      console.error("Holiday create error:", err);
+      if (err.code === 'ERR_NETWORK') {
+        alert("Cannot connect to server. Please ensure Django is running.");
+      } else {
+        alert("Error creating Holiday: " + (err.response?.data?.detail || err.message));
+      }
+    }
   };
   
   const saveWorkingDays = () => {
@@ -323,48 +326,24 @@ export default function Calendar() {
       alert("Enter a valid rate multiplier");
       return;
     }
-    const item = { id: Date.now(), enable_overtime: !!otForm.enable_overtime, rate_multiplier: Number(otForm.rate_multiplier) };
+    const item = { 
+      id: Date.now(), 
+      enable_overtime: !!otForm.enable_overtime, 
+      rate_multiplier: Number(otForm.rate_multiplier) 
+    };
     setOvertimeSettings([...overtimeSettings, item]);
     setModals((m) => ({ ...m, ot: false }));
   };
   
-  const saveAssessmentYear = () => {
-    if (!ayForm.name || !ayForm.start || !ayForm.end || !ayForm.linked_fy_id) {
-      alert("Please fill all mandatory fields");
+  const saveAssessmentYear = async () => {
+    if (!ayForm.financial_year) {
+      alert("Please select a linked Financial Year");
       return;
     }
-    
-    // Validate that AY follows Indian fiscal year (April to March)
-    const startDate = new Date(ayForm.start);
-    const endDate = new Date(ayForm.end);
-    
-    if (startDate.getMonth() !== 3 || startDate.getDate() !== 1) { // 3 = April (0-indexed)
-      alert("Assessment Year must start on April 1st");
-      return;
-    }
-    
-    if (endDate.getMonth() !== 2 || endDate.getDate() !== 31) { // 2 = March (0-indexed)
-      alert("Assessment Year must end on March 31st");
-      return;
-    }
-    
-    // Check if AY is correctly linked to a FY
-    const linkedFY = financialYears.find(fy => fy.id === ayForm.linked_fy_id);
-    if (!linkedFY) {
-      alert("Assessment Year must be linked to a valid Financial Year");
-      return;
-    }
-    
-    const item = { 
-      id: Date.now(), 
-      name: ayForm.name, 
-      start: ayForm.start, 
-      end: ayForm.end, 
-      is_active: ayForm.status === "Active",
-      linked_fy_id: ayForm.linked_fy_id,
-      created_by: ayForm.created_by || "current_user", // Replace with actual user ID
-      created_date: new Date().toISOString().split('T')[0],
-      // Additional fields based on the detailed requirements
+
+    const payload = {
+      financial_year: parseInt(ayForm.financial_year),
+      status: ayForm.status.toLowerCase(),
       financial_eligibility_years: ayForm.financial_eligibility_years,
       document_compliance_required: ayForm.document_compliance_required,
       credit_assessment_enabled: ayForm.credit_assessment_enabled,
@@ -372,25 +351,64 @@ export default function Calendar() {
       loan_type_specific: ayForm.loan_type_specific,
       borrower_type_specific: ayForm.borrower_type_specific
     };
-    setAssessmentYears([...assessmentYears, item]);
-    setModals((m) => ({ ...m, ay: false }));
+
+    try {
+      await calendarAPI.createAssessmentYear(payload);
+      await loadAssessmentYears();
+      setModals((m) => ({ ...m, ay: false }));
+      alert("Assessment Year created successfully!");
+    } catch (err) {
+      console.error("AY create error:", err);
+      
+      if (err.code === 'ERR_NETWORK') {
+        alert("Cannot connect to server. Please ensure Django is running on http://127.0.0.1:8000");
+      } else if (err.response?.data) {
+        const errorData = err.response.data;
+        let errorMsg = "Error creating Assessment Year:\n";
+        
+        if (errorData.error) {
+          errorMsg += errorData.error;
+          if (errorData.detail) {
+            errorMsg += "\n" + (typeof errorData.detail === 'object' 
+              ? JSON.stringify(errorData.detail, null, 2) 
+              : errorData.detail);
+          }
+        } else {
+          errorMsg += JSON.stringify(errorData, null, 2);
+        }
+        
+        alert(errorMsg);
+      } else {
+        alert("Error creating Assessment Year. Please try again.");
+      }
+    }
   };
 
   // -------------------- DELETE OPERATIONS --------------------
-  const deleteReportingPeriod = (id) => {
-    calendarAPI
-      .deleteReportingPeriod(id)
-      .then(() =>
-        setReportingPeriods(reportingPeriods.filter((r) => r.id !== id))
-      )
-      .catch((err) => console.error("RP delete error:", err));
+  const deleteReportingPeriod = async (id) => {
+    if (!window.confirm("Are you sure you want to delete this reporting period?")) return;
+    
+    try {
+      await calendarAPI.deleteReportingPeriod(id);
+      await loadReportingPeriods();
+      alert("Reporting Period deleted successfully!");
+    } catch (err) {
+      console.error("RP delete error:", err);
+      alert("Error deleting Reporting Period: " + (err.response?.data?.detail || err.message));
+    }
   };
 
-  const deleteHoliday = (id) => {
-    calendarAPI
-      .deleteHoliday(id)
-      .then(() => setHolidays(holidays.filter((h) => h.id !== id)))
-      .catch((err) => console.error("Holiday delete error:", err));
+  const deleteHoliday = async (id) => {
+    if (!window.confirm("Are you sure you want to delete this holiday?")) return;
+    
+    try {
+      await calendarAPI.deleteHoliday(id);
+      await loadHolidays();
+      alert("Holiday deleted successfully!");
+    } catch (err) {
+      console.error("Holiday delete error:", err);
+      alert("Error deleting Holiday: " + (err.response?.data?.detail || err.message));
+    }
   };
   
   const deleteWorkingDays = (id) => {
@@ -403,10 +421,6 @@ export default function Calendar() {
   
   const deleteOvertime = (id) => {
     setOvertimeSettings(overtimeSettings.filter((o) => o.id !== id));
-  };
-  
-  const deleteAssessmentYear = (id) => {
-    setAssessmentYears(assessmentYears.filter((a) => a.id !== id));
   };
 
   // -------------------- UI --------------------
@@ -421,10 +435,36 @@ export default function Calendar() {
     );
   }
 
+  if (error) {
+    return (
+      <div className="p-6 space-y-8 bg-gray-50 min-h-screen flex items-center justify-center">
+        <div className="text-center max-w-md">
+          <div className="text-red-600 text-4xl mb-4">⚠️</div>
+          <p className="text-red-600 font-semibold mb-2">Connection Error</p>
+          <p className="text-gray-700 mb-4">{error}</p>
+          <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4 text-left">
+            <p className="font-semibold text-blue-900 mb-2">Quick Fix:</p>
+            <ol className="text-sm text-blue-800 space-y-1 list-decimal list-inside">
+              <li>Ensure Django server is running: <code className="bg-blue-100 px-1 rounded">python manage.py runserver</code></li>
+              <li>Check if it's accessible at: <code className="bg-blue-100 px-1 rounded">http://127.0.0.1:8000</code></li>
+              <li>Verify <code className="bg-blue-100 px-1 rounded">finance/urls.py</code> exists</li>
+            </ol>
+          </div>
+          <button 
+            onClick={loadAllData}
+            className="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+          >
+            Retry Connection
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <>
       <div className="p-6 space-y-8 bg-gray-50 min-h-screen">
-        <h1 className="text-2xl font-bold text-gray-800">Calendar</h1>
+        <h1 className="text-2xl font-bold text-gray-800">Calendar Management</h1>
 
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
           {/* FINANCIAL YEARS */}
@@ -436,24 +476,19 @@ export default function Calendar() {
               <button
                 className="px-4 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                 onClick={() => {
-                  // Pre-fill with default Indian fiscal year pattern
                   const currentYear = new Date().getFullYear();
-                  const nextYear = currentYear + 1;
                   const startDate = `${currentYear}-04-01`;
-                  const endDate = `${nextYear}-03-31`;
-                  const fyName = generateFYName(startDate);
+                  const endDate = calculateEndDate(startDate);
                   
                   setFyForm({ 
-                    name: fyName, 
                     start: startDate, 
                     end: endDate, 
-                    status: "Active",
-                    created_by: "current_user" // Replace with actual user ID
+                    status: "active"
                   });
                   setModals((m) => ({ ...m, fy: true }));
                 }}
               >
-                View
+                Add New
               </button>
             </div>
 
@@ -465,30 +500,40 @@ export default function Calendar() {
               Indian Fiscal Year: 1 April to 31 March
             </div>
 
-            <table className="w-full text-sm border-collapse">
-              <thead>
-                <tr className="text-left text-gray-500 border-b">
-                  <th className="py-2">Name</th>
-                  <th>Start</th>
-                  <th>End</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(financialYears || []).map((f) => (
-                  <tr key={f?.id || Math.random()} className="border-b hover:bg-gray-50">
-                    <td className="py-2 font-medium">{f?.name || ''}</td>
-                    <td>{f?.start || ''}</td>
-                    <td>{f?.end || ''}</td>
-                    <td>
-                      <span className={statusBadge(f?.is_active)}>
-                        {f?.is_active ? "Active" : "Inactive"}
-                      </span>
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm border-collapse">
+                <thead>
+                  <tr className="text-left text-gray-500 border-b">
+                    <th className="py-2">Name</th>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th>Status</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {financialYears.length === 0 ? (
+                    <tr>
+                      <td colSpan="4" className="text-center py-4 text-gray-500">
+                        No financial years found
+                      </td>
+                    </tr>
+                  ) : (
+                    financialYears.map((f) => (
+                      <tr key={f.id} className="border-b hover:bg-gray-50">
+                        <td className="py-2 font-medium">{f.name}</td>
+                        <td>{f.start_date}</td>
+                        <td>{f.end_date}</td>
+                        <td>
+                          <span className={statusBadge(f.status)}>
+                            {f.status === "active" ? "Active" : "Inactive"}
+                          </span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </section>
 
           {/* ASSESSMENT YEARS */}
@@ -500,17 +545,9 @@ export default function Calendar() {
               <button
                 className="px-4 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
                 onClick={() => {
-                  // Pre-fill with default Indian assessment year pattern
-                  const currentYear = new Date().getFullYear();
-                  const nextYear = currentYear + 1;
                   setAyForm({ 
-                    name: `AY ${currentYear}-${nextYear}`, 
-                    start: `${currentYear}-04-01`, 
-                    end: `${nextYear}-03-31`, 
-                    status: "Active",
-                    linked_fy_id: null,
-                    created_by: "current_user",
-                    // Default values for the new fields
+                    financial_year: null,
+                    status: "active",
                     financial_eligibility_years: 3,
                     document_compliance_required: true,
                     credit_assessment_enabled: true,
@@ -521,7 +558,7 @@ export default function Calendar() {
                   setModals((m) => ({ ...m, ay: true }));
                 }}
               >
-                View
+                Add New
               </button>
             </div>
             
@@ -533,37 +570,44 @@ export default function Calendar() {
               Assessment Year follows Financial Year (used for tax assessment)
             </div>
             
-            <table className="w-full text-sm border-collapse">
-              <thead>
-                <tr className="text-left text-gray-500 border-b">
-                  <th className="py-2">Name</th>
-                  <th>Start</th>
-                  <th>End</th>
-                  <th>Status</th>
-                  <th>Linked FY</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(assessmentYears || []).map((a) => (
-                  <tr key={a?.id || Math.random()} className="border-b hover:bg-gray-50">
-                    <td className="py-2 font-medium">{a?.name || ''}</td>
-                    <td>{a?.start || ''}</td>
-                    <td>{a?.end || ''}</td>
-                    <td>
-                      <span className={statusBadge(a?.is_active)}>
-                        {a?.is_active ? "Active" : "Inactive"}
-                      </span>
-                    </td>
-                    <td>
-                      {a?.linked_fy_id ? 
-                        financialYears.find(fy => fy?.id === a?.linked_fy_id)?.name || "Unknown" : 
-                        "Not linked"
-                      }
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm border-collapse">
+                <thead>
+                  <tr className="text-left text-gray-500 border-b">
+                    <th className="py-2">Name</th>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th>Status</th>
+                    <th>Linked FY</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {assessmentYears.length === 0 ? (
+                    <tr>
+                      <td colSpan="5" className="text-center py-4 text-gray-500">
+                        No assessment years found
+                      </td>
+                    </tr>
+                  ) : (
+                    assessmentYears.map((a) => (
+                      <tr key={a.id} className="border-b hover:bg-gray-50">
+                        <td className="py-2 font-medium">{a.name}</td>
+                        <td>{a.start_date}</td>
+                        <td>{a.end_date}</td>
+                        <td>
+                          <span className={statusBadge(a.status)}>
+                            {a.status === "active" ? "Active" : "Inactive"}
+                          </span>
+                        </td>
+                        <td>
+                          {financialYears.find(fy => fy.id === a.financial_year)?.name || "Unknown"}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </section>
 
           {/* REPORTING PERIODS */}
@@ -581,33 +625,43 @@ export default function Calendar() {
               </button>
             </div>
 
-            <table className="w-full text-sm border-collapse">
-              <thead>
-                <tr className="text-left text-gray-500 border-b">
-                  <th className="py-2">Name</th>
-                  <th>Start</th>
-                  <th>End</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(reportingPeriods || []).map((r) => (
-                  <tr key={r?.id || Math.random()} className="border-b hover:bg-gray-50">
-                    <td className="py-2 font-medium">{r?.name || ''}</td>
-                    <td>{r?.start || ''}</td>
-                    <td>{r?.end || ''}</td>
-                    <td>
-                      <button
-                        className="px-3 py-1 border rounded-lg text-red-600 hover:bg-red-50"
-                        onClick={() => deleteReportingPeriod(r?.id)}
-                      >
-                        Delete
-                      </button>
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm border-collapse">
+                <thead>
+                  <tr className="text-left text-gray-500 border-b">
+                    <th className="py-2">Name</th>
+                    <th>Start</th>
+                    <th>End</th>
+                    <th>Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {reportingPeriods.length === 0 ? (
+                    <tr>
+                      <td colSpan="4" className="text-center py-4 text-gray-500">
+                        No reporting periods found
+                      </td>
+                    </tr>
+                  ) : (
+                    reportingPeriods.map((r) => (
+                      <tr key={r.id} className="border-b hover:bg-gray-50">
+                        <td className="py-2 font-medium">{r.name}</td>
+                        <td>{r.start_date}</td>
+                        <td>{r.end_date}</td>
+                        <td>
+                          <button
+                            className="px-3 py-1 border rounded-lg text-red-600 hover:bg-red-50"
+                            onClick={() => deleteReportingPeriod(r.id)}
+                          >
+                            Delete
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </section>
 
           {/* HOLIDAYS */}
@@ -625,33 +679,44 @@ export default function Calendar() {
               </button>
             </div>
 
-            <table className="w-full text-sm border-collapse">
-              <thead>
-                <tr className="text-left text-gray-500 border-b">
-                  <th className="py-2">Date</th>
-                  <th>Title</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {(holidays || []).map((h) => (
-                  <tr key={h?.id || Math.random()} className="border-b hover:bg-gray-50">
-                    <td className="py-2">{h?.date || ''}</td>
-                    <td className="font-medium">{h?.title || ''}</td>
-                    <td>
-                      <button
-                        className="px-3 py-1 border rounded-lg text-red-600 hover:bg-red-50"
-                        onClick={() => deleteHoliday(h?.id)}
-                      >
-                        Delete
-                      </button>
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm border-collapse">
+                <thead>
+                  <tr className="text-left text-gray-500 border-b">
+                    <th className="py-2">Date</th>
+                    <th>Title</th>
+                    <th>Action</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {holidays.length === 0 ? (
+                    <tr>
+                      <td colSpan="3" className="text-center py-4 text-gray-500">
+                        No holidays found
+                      </td>
+                    </tr>
+                  ) : (
+                    holidays.map((h) => (
+                      <tr key={h.id} className="border-b hover:bg-gray-50">
+                        <td className="py-2">{h.date}</td>
+                        <td className="font-medium">{h.title}</td>
+                        <td>
+                          <button
+                            className="px-3 py-1 border rounded-lg text-red-600 hover:bg-red-50"
+                            onClick={() => deleteHoliday(h.id)}
+                          >
+                            Delete
+                          </button>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
           </section>
           
+          {/* WORKING DAYS */}
           <section className="bg-white rounded-xl shadow-md border p-4">
             <div className="flex justify-between items-center mb-3">
               <h2 className="font-semibold text-gray-700">Manage Working Days</h2>
@@ -673,23 +738,32 @@ export default function Calendar() {
                 </tr>
               </thead>
               <tbody>
-                {workingDays.map((w) => (
-                  <tr key={w.id} className="border-b hover:bg-gray-50">
-                    <td className="py-2">{w.days.join(", ")}</td>
-                    <td>
-                      <button
-                        className="px-3 py-1 border rounded-lg text-red-600 hover:bg-red-50"
-                        onClick={() => deleteWorkingDays(w.id)}
-                      >
-                        Delete
-                      </button>
+                {workingDays.length === 0 ? (
+                  <tr>
+                    <td colSpan="2" className="text-center py-4 text-gray-500">
+                      No working days configured
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  workingDays.map((w) => (
+                    <tr key={w.id} className="border-b hover:bg-gray-50">
+                      <td className="py-2">{w.days.join(", ")}</td>
+                      <td>
+                        <button
+                          className="px-3 py-1 border rounded-lg text-red-600 hover:bg-red-50"
+                          onClick={() => deleteWorkingDays(w.id)}
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </section>
           
+          {/* WORKING HOURS */}
           <section className="bg-white rounded-xl shadow-md border p-4">
             <div className="flex justify-between items-center mb-3">
               <h2 className="font-semibold text-gray-700">Manage Working Hours</h2>
@@ -712,24 +786,33 @@ export default function Calendar() {
                 </tr>
               </thead>
               <tbody>
-                {workingHours.map((w) => (
-                  <tr key={w.id} className="border-b hover:bg-gray-50">
-                    <td className="py-2">{w.start_time}</td>
-                    <td>{w.end_time}</td>
-                    <td>
-                      <button
-                        className="px-3 py-1 border rounded-lg text-red-600 hover:bg-red-50"
-                        onClick={() => deleteWorkingHours(w.id)}
-                      >
-                        Delete
-                      </button>
+                {workingHours.length === 0 ? (
+                  <tr>
+                    <td colSpan="3" className="text-center py-4 text-gray-500">
+                      No working hours configured
                     </td>
-                  </tr>
-                ))}
+                    </tr>
+                ) : (
+                  workingHours.map((w) => (
+                    <tr key={w.id} className="border-b hover:bg-gray-50">
+                      <td className="py-2">{w.start_time}</td>
+                      <td>{w.end_time}</td>
+                      <td>
+                        <button
+                          className="px-3 py-1 border rounded-lg text-red-600 hover:bg-red-50"
+                          onClick={() => deleteWorkingHours(w.id)}
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </section>
           
+          {/* OVERTIME */}
           <section className="bg-white rounded-xl shadow-md border p-4">
             <div className="flex justify-between items-center mb-3">
               <h2 className="font-semibold text-gray-700">Manage Overtime</h2>
@@ -752,20 +835,28 @@ export default function Calendar() {
                 </tr>
               </thead>
               <tbody>
-                {overtimeSettings.map((o) => (
-                  <tr key={o.id} className="border-b hover:bg-gray-50">
-                    <td className="py-2">{o.enable_overtime ? "Yes" : "No"}</td>
-                    <td>{o.rate_multiplier}</td>
-                    <td>
-                      <button
-                        className="px-3 py-1 border rounded-lg text-red-600 hover:bg-red-50"
-                        onClick={() => deleteOvertime(o.id)}
-                      >
-                        Delete
-                      </button>
+                {overtimeSettings.length === 0 ? (
+                  <tr>
+                    <td colSpan="3" className="text-center py-4 text-gray-500">
+                      No overtime settings configured
                     </td>
                   </tr>
-                ))}
+                ) : (
+                  overtimeSettings.map((o) => (
+                    <tr key={o.id} className="border-b hover:bg-gray-50">
+                      <td className="py-2">{o.enable_overtime ? "Yes" : "No"}</td>
+                      <td>{o.rate_multiplier}</td>
+                      <td>
+                        <button
+                          className="px-3 py-1 border rounded-lg text-red-600 hover:bg-red-50"
+                          onClick={() => deleteOvertime(o.id)}
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))
+                )}
               </tbody>
             </table>
           </section>
@@ -775,7 +866,6 @@ export default function Calendar() {
       {/* -------------------- MODALS -------------------- */}
       {modals.fy && (
         <FinancialYearModal
-          title="View Financial Year"
           form={fyForm}
           setForm={setFyForm}
           onClose={() => setModals((m) => ({ ...m, fy: false }))}
@@ -787,7 +877,6 @@ export default function Calendar() {
       )}
       {modals.ay && (
         <AssessmentYearModal
-          title="View Assessment Year"
           form={ayForm}
           setForm={setAyForm}
           onClose={() => setModals((m) => ({ ...m, ay: false }))}
@@ -819,7 +908,6 @@ export default function Calendar() {
       )}
       {modals.wd && (
         <DaysModal
-          title="Add Working Days"
           form={wdForm}
           setForm={setWdForm}
           onClose={() => setModals((m) => ({ ...m, wd: false }))}
@@ -828,7 +916,6 @@ export default function Calendar() {
       )}
       {modals.wh && (
         <WorkingHoursModal
-          title="Add Working Hours"
           form={whForm}
           setForm={setWhForm}
           onClose={() => setModals((m) => ({ ...m, wh: false }))}
@@ -837,7 +924,6 @@ export default function Calendar() {
       )}
       {modals.ot && (
         <OvertimeModal
-          title="Add Overtime"
           form={otForm}
           setForm={setOtForm}
           onClose={() => setModals((m) => ({ ...m, ot: false }))}
@@ -849,30 +935,19 @@ export default function Calendar() {
 }
 
 /* -------------------- MODAL COMPONENTS -------------------- */
-function FormModal({ title, form, setForm, onClose, onSave, fields, description }) {
+function FormModal({ title, form, setForm, onClose, onSave, fields }) {
   return (
-    <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center"
-      style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}
-    >
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center">
       <div
         className="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm"
         onClick={onClose}
-        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
       />
-      <div
-        className="relative bg-white rounded-xl w-full max-w-md p-6 shadow-xl z-[10000]"
-        onClick={(e) => e.stopPropagation()}
-      >
+      <div className="relative bg-white rounded-xl w-full max-w-md p-6 shadow-xl z-[10000]">
         <h3 className="text-lg font-semibold mb-4">{title}</h3>
-        
-        {description && (
-          <div className="text-xs text-blue-600 mb-3 italic">{description}</div>
-        )}
 
         {fields.includes("name") && (
           <label className="block mb-3">
-            Name
+            <span className="text-sm font-medium text-gray-700">Name</span>
             <input
               value={form.name || ""}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
@@ -883,7 +958,7 @@ function FormModal({ title, form, setForm, onClose, onSave, fields, description 
 
         {fields.includes("title") && (
           <label className="block mb-3">
-            Title
+            <span className="text-sm font-medium text-gray-700">Title</span>
             <input
               value={form.title || ""}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
@@ -894,7 +969,7 @@ function FormModal({ title, form, setForm, onClose, onSave, fields, description 
 
         {fields.includes("date") && (
           <label className="block mb-3">
-            Date
+            <span className="text-sm font-medium text-gray-700">Date</span>
             <input
               type="date"
               value={form.date || ""}
@@ -906,7 +981,7 @@ function FormModal({ title, form, setForm, onClose, onSave, fields, description 
 
         {fields.includes("start") && (
           <label className="block mb-3">
-            Start
+            <span className="text-sm font-medium text-gray-700">Start Date</span>
             <input
               type="date"
               value={form.start || ""}
@@ -918,27 +993,13 @@ function FormModal({ title, form, setForm, onClose, onSave, fields, description 
 
         {fields.includes("end") && (
           <label className="block mb-3">
-            End
+            <span className="text-sm font-medium text-gray-700">End Date</span>
             <input
               type="date"
               value={form.end || ""}
               onChange={(e) => setForm({ ...form, end: e.target.value })}
               className="mt-1 w-full h-10 border rounded-lg px-3"
             />
-          </label>
-        )}
-
-        {fields.includes("status") && (
-          <label className="block mb-3">
-            Status
-            <select
-              value={form.status || "Active"}
-              onChange={(e) => setForm({ ...form, status: e.target.value })}
-              className="mt-1 w-full h-10 border rounded-lg px-3"
-            >
-              <option>Active</option>
-              <option>Inactive</option>
-            </select>
           </label>
         )}
 
@@ -961,125 +1022,36 @@ function FormModal({ title, form, setForm, onClose, onSave, fields, description 
   );
 }
 
-function FinancialYearModal({ title, form, setForm, onClose, onSave, financialYears, generateFYName, calculateEndDate }) {
-  // Check if there's already an active FY
-  const hasActiveFY = financialYears.some(fy => fy.is_active && fy.status === "Active");
+function FinancialYearModal({ form, setForm, onClose, onSave, financialYears, generateFYName, calculateEndDate }) {
+  const hasActiveFY = financialYears.some(fy => fy.status === "active");
   
-  // Local view filter state for the modal
-  const [modalViewFilter, setModalViewFilter] = useState("yearly");
-  
-  // Handle start date change
   const handleStartDateChange = (e) => {
     const startDate = e.target.value;
     const endDate = calculateEndDate(startDate);
-    const fyName = generateFYName(startDate);
     
     setForm({ 
       ...form, 
       start: startDate, 
-      end: endDate,
-      name: fyName
+      end: endDate
     });
   };
   
   return (
-    <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center"
-      style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}
-    >
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center">
       <div
         className="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm"
         onClick={onClose}
-        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
       />
-      <div
-        className="relative bg-white rounded-xl w-full max-w-2xl p-6 shadow-xl z-[10000]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h3 className="text-lg font-semibold mb-4">{title}</h3>
+      <div className="relative bg-white rounded-xl w-full max-w-2xl p-6 shadow-xl z-[10000] max-h-[90vh] overflow-y-auto">
+        <h3 className="text-lg font-semibold mb-4">Add Financial Year</h3>
         
         <div className="text-xs text-blue-600 mb-3 italic">
           Financial Year follows Indian fiscal system (April 1 to March 31)
         </div>
 
-        {/* View Filters */}
-        <div className="mb-4">
-          <label className="block text-sm font-medium text-gray-700 mb-2">View Options</label>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setModalViewFilter("yearly")}
-              className={`px-3 py-1 text-xs rounded-lg transition-colors ${
-                modalViewFilter === "yearly"
-                  ? "bg-blue-600 text-white"
-                  : "bg-gray-200 text-gray-700 hover:bg-gray-300"
-              }`}
-            >
-              Yearly View
-            </button>
-            <button
-              type="button"
-              onClick={() => setModalViewFilter("halfyearly")}
-              className={`px-3 py-1 text-xs rounded-lg transition-colors ${
-                modalViewFilter === "halfyearly"
-                  ? "bg-blue-600 text-white"
-                  : "bg-gray-200 text-gray-700 hover:bg-gray-300"
-              }`}
-            >
-              Half-Yearly View
-            </button>
-            <button
-              type="button"
-              onClick={() => setModalViewFilter("quarterly")}
-              className={`px-3 py-1 text-xs rounded-lg transition-colors ${
-                modalViewFilter === "quarterly"
-                  ? "bg-blue-600 text-white"
-                  : "bg-gray-200 text-gray-700 hover:bg-gray-300"
-              }`}
-            >
-              Quarterly View
-            </button>
-          </div>
-          <div className="text-xs text-gray-600 mt-1">
-            {modalViewFilter === "yearly" && "Showing all financial years"}
-            {modalViewFilter === "halfyearly" && `Showing financial years from the last 6 months`}
-            {modalViewFilter === "quarterly" && `Showing financial years from the last 3 months`}
-          </div>
-        </div>
-
         <div className="grid grid-cols-2 gap-4">
           <label className="block mb-3">
-            Financial Year Name
-            <input
-              value={form.name || ""}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="mt-1 w-full h-10 border rounded-lg px-3"
-              placeholder="Format: FY YYYY-YY"
-            />
-            <div className="text-xs text-gray-500 mt-1">Auto-generated from start date</div>
-          </label>
-
-          <label className="block mb-3">
-            Status
-            <select
-              value={form.status || "Active"}
-              onChange={(e) => setForm({ ...form, status: e.target.value })}
-              className="mt-1 w-full h-10 border rounded-lg px-3"
-              disabled={form.status === "Active" && hasActiveFY}
-            >
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-            </select>
-            {hasActiveFY && form.status !== "Active" && (
-              <div className="text-xs text-orange-500 mt-1">Note: There is already an active Financial Year</div>
-            )}
-            {hasActiveFY && form.status === "Active" && (
-              <div className="text-xs text-red-500 mt-1">Only one Financial Year can be Active at a time</div>
-            )}
-          </label>
-
-          <label className="block mb-3">
-            Start Date
+            <span className="text-sm font-medium text-gray-700">Start Date</span>
             <input
               type="date"
               value={form.start || ""}
@@ -1090,7 +1062,7 @@ function FinancialYearModal({ title, form, setForm, onClose, onSave, financialYe
           </label>
 
           <label className="block mb-3">
-            End Date
+            <span className="text-sm font-medium text-gray-700">End Date</span>
             <input
               type="date"
               value={form.end || ""}
@@ -1098,6 +1070,36 @@ function FinancialYearModal({ title, form, setForm, onClose, onSave, financialYe
               className="mt-1 w-full h-10 border rounded-lg px-3 bg-gray-50"
             />
             <div className="text-xs text-gray-500 mt-1">Auto-calculated (March 31st)</div>
+          </label>
+
+          <label className="block mb-3">
+            <span className="text-sm font-medium text-gray-700">Status</span>
+            <select
+              value={form.status || "active"}
+              onChange={(e) => setForm({ ...form, status: e.target.value })}
+              className="mt-1 w-full h-10 border rounded-lg px-3"
+              disabled={form.status === "active" && hasActiveFY}
+            >
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
+            </select>
+            {hasActiveFY && form.status !== "active" && (
+              <div className="text-xs text-orange-500 mt-1">Note: There is already an active Financial Year</div>
+            )}
+            {hasActiveFY && form.status === "active" && (
+              <div className="text-xs text-red-500 mt-1">Only one Financial Year can be Active at a time</div>
+            )}
+          </label>
+
+          <label className="block mb-3">
+            <span className="text-sm font-medium text-gray-700">Name Preview</span>
+            <input
+              type="text"
+              value={generateFYName(form.start) || "Will be auto-generated"}
+              readOnly
+              className="mt-1 w-full h-10 border rounded-lg px-3 bg-gray-50"
+            />
+            <div className="text-xs text-gray-500 mt-1">Auto-generated from start date</div>
           </label>
         </div>
 
@@ -1112,7 +1114,7 @@ function FinancialYearModal({ title, form, setForm, onClose, onSave, financialYe
             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
             onClick={onSave}
           >
-            View
+            Save
           </button>
         </div>
       </div>
@@ -1120,104 +1122,70 @@ function FinancialYearModal({ title, form, setForm, onClose, onSave, financialYe
   );
 }
 
-function AssessmentYearModal({ title, form, setForm, onClose, onSave, financialYears, generateAYName, calculateAYDates }) {
-  // Handle linked FY change
+function AssessmentYearModal({ form, setForm, onClose, onSave, financialYears, generateAYName, calculateAYDates }) {
   const handleLinkedFYChange = (e) => {
     const linkedFyId = e.target.value;
-    const ayName = generateAYName(linkedFyId);
     const ayDates = calculateAYDates(linkedFyId);
     
     setForm({ 
       ...form, 
-      linked_fy_id: linkedFyId,
-      name: ayName,
-      start: ayDates.start,
-      end: ayDates.end
+      financial_year: linkedFyId
     });
   };
   
   return (
-    <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center"
-      style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}
-    >
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center">
       <div
-        className="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-[9998]"
+        className="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm"
         onClick={onClose}
-        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
       />
-      <div
-        className="relative bg-white rounded-xl w-full max-w-5xl p-6 shadow-xl z-[10000] max-h-[90vh] overflow-y-auto"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <h3 className="text-lg font-semibold mb-4">{title}</h3>
+      <div className="relative bg-white rounded-xl w-full max-w-5xl p-6 shadow-xl z-[10000] max-h-[90vh] overflow-y-auto">
+        <h3 className="text-lg font-semibold mb-4">Add Assessment Year</h3>
         
         <div className="text-xs text-blue-600 mb-3 italic">
-          Assessment Year follows Financial Year (used for tax assessment)
+          Assessment Year follows Financial Year (used for tax assessment and will be auto-generated)
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <label className="block mb-3">
-            Assessment Year Name
-            <input
-              value={form.name || ""}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
-              className="mt-1 w-full h-10 border rounded-lg px-3"
-              placeholder="Format: AY YYYY-YY"
-            />
-            <div className="text-xs text-gray-500 mt-1">Auto-generated from linked Financial Year</div>
-          </label>
-
-          <label className="block mb-3">
-            Linked Financial Year
+            <span className="text-sm font-medium text-gray-700">Linked Financial Year *</span>
             <select
-              value={form.linked_fy_id || ""}
+              value={form.financial_year || ""}
               onChange={handleLinkedFYChange}
               className="mt-1 w-full h-10 border rounded-lg px-3"
             >
               <option value="">Select Financial Year</option>
-              {financialYears.map((fy) => (
-                <option key={fy.id} value={fy.id}>
-                  {fy.name}
-                </option>
-              ))}
+              {financialYears
+                .filter(fy => fy.status === "active")
+                .map((fy) => (
+                  <option key={fy.id} value={fy.id}>
+                    {fy.name}
+                  </option>
+                ))}
             </select>
-            <div className="text-xs text-gray-500 mt-1">Mandatory mapping to exactly one FY</div>
+            <div className="text-xs text-gray-500 mt-1">Must link to an active FY</div>
           </label>
 
           <label className="block mb-3">
-            Start Date
+            <span className="text-sm font-medium text-gray-700">Name Preview</span>
             <input
-              type="date"
-              value={form.start || ""}
-              onChange={(e) => setForm({ ...form, start: e.target.value })}
-              className="mt-1 w-full h-10 border rounded-lg px-3"
+              type="text"
+              value={generateAYName(form.financial_year) || "Select FY first"}
+              readOnly
+              className="mt-1 w-full h-10 border rounded-lg px-3 bg-gray-50"
             />
-            <div className="text-xs text-gray-500 mt-1">Must be 1st April of next year after FY</div>
+            <div className="text-xs text-gray-500 mt-1">Auto-generated from linked FY</div>
           </label>
 
           <label className="block mb-3">
-            End Date
-            <input
-              type="date"
-              value={form.end || ""}
-              onChange={(e) => setForm({ ...form, end: e.target.value })}
-              className="mt-1 w-full h-10 border rounded-lg px-3"
-            />
-            <div className="text-xs text-gray-500 mt-1">Must be 31st March</div>
-          </label>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <label className="block mb-3">
-            Status
+            <span className="text-sm font-medium text-gray-700">Status</span>
             <select
-              value={form.status || "Active"}
+              value={form.status || "active"}
               onChange={(e) => setForm({ ...form, status: e.target.value })}
               className="mt-1 w-full h-10 border rounded-lg px-3"
             >
-              <option>Active</option>
-              <option>Inactive</option>
+              <option value="active">Active</option>
+              <option value="inactive">Inactive</option>
             </select>
           </label>
         </div>
@@ -1227,7 +1195,7 @@ function AssessmentYearModal({ title, form, setForm, onClose, onSave, financialY
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <label className="block mb-3">
-              Financial Eligibility Years
+              <span className="text-sm font-medium text-gray-700">Financial Eligibility Years</span>
               <input
                 type="number"
                 min="1"
@@ -1236,39 +1204,11 @@ function AssessmentYearModal({ title, form, setForm, onClose, onSave, financialY
                 onChange={(e) => setForm({ ...form, financial_eligibility_years: parseInt(e.target.value) })}
                 className="mt-1 w-full h-10 border rounded-lg px-3"
               />
-              <div className="text-xs text-gray-500 mt-1">Number of years required for income verification</div>
+              <div className="text-xs text-gray-500 mt-1">Years required for income verification</div>
             </label>
 
             <label className="block mb-3">
-              Document Compliance Required
-              <div className="flex items-center mt-1">
-                <input
-                  type="checkbox"
-                  checked={!!form.document_compliance_required}
-                  onChange={(e) => setForm({ ...form, document_compliance_required: e.target.checked })}
-                  className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                />
-                <span className="ml-2 text-sm text-gray-700">Yes</span>
-              </div>
-              <div className="text-xs text-gray-500 mt-1">Require document validation for this AY</div>
-            </label>
-
-            <label className="block mb-3">
-              Credit Assessment Enabled
-              <div className="flex items-center mt-1">
-                <input
-                  type="checkbox"
-                  checked={!!form.credit_assessment_enabled}
-                  onChange={(e) => setForm({ ...form, credit_assessment_enabled: e.target.checked })}
-                  className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                />
-                <span className="ml-2 text-sm text-gray-700">Yes</span>
-              </div>
-              <div className="text-xs text-gray-500 mt-1">Enable credit assessment for this AY</div>
-            </label>
-
-            <label className="block mb-3">
-              ITR Years Required
+              <span className="text-sm font-medium text-gray-700">ITR Years Required</span>
               <input
                 type="number"
                 min="1"
@@ -1277,35 +1217,47 @@ function AssessmentYearModal({ title, form, setForm, onClose, onSave, financialY
                 onChange={(e) => setForm({ ...form, itr_years_required: parseInt(e.target.value) })}
                 className="mt-1 w-full h-10 border rounded-lg px-3"
               />
-              <div className="text-xs text-gray-500 mt-1">Number of ITR years required for verification</div>
+              <div className="text-xs text-gray-500 mt-1">Years of ITR required for verification</div>
             </label>
 
-            <label className="block mb-3">
-              Loan Type Specific
-              <div className="flex items-center mt-1">
-                <input
-                  type="checkbox"
-                  checked={!!form.loan_type_specific}
-                  onChange={(e) => setForm({ ...form, loan_type_specific: e.target.checked })}
-                  className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                />
-                <span className="ml-2 text-sm text-gray-700">Yes</span>
-              </div>
-              <div className="text-xs text-gray-500 mt-1">Apply different rules based on loan type</div>
+            <label className="flex items-center gap-2 mb-3">
+              <input
+                type="checkbox"
+                checked={!!form.document_compliance_required}
+                onChange={(e) => setForm({ ...form, document_compliance_required: e.target.checked })}
+                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+              />
+              <span className="text-sm font-medium text-gray-700">Document Compliance Required</span>
             </label>
 
-            <label className="block mb-3">
-              Borrower Type Specific
-              <div className="flex items-center mt-1">
-                <input
-                  type="checkbox"
-                  checked={!!form.borrower_type_specific}
-                  onChange={(e) => setForm({ ...form, borrower_type_specific: e.target.checked })}
-                  className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
-                />
-                <span className="ml-2 text-sm text-gray-700">Yes</span>
-              </div>
-              <div className="text-xs text-gray-500 mt-1">Apply different rules based on borrower type</div>
+            <label className="flex items-center gap-2 mb-3">
+              <input
+                type="checkbox"
+                checked={!!form.credit_assessment_enabled}
+                onChange={(e) => setForm({ ...form, credit_assessment_enabled: e.target.checked })}
+                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+              />
+              <span className="text-sm font-medium text-gray-700">Credit Assessment Enabled</span>
+            </label>
+
+            <label className="flex items-center gap-2 mb-3">
+              <input
+                type="checkbox"
+                checked={!!form.loan_type_specific}
+                onChange={(e) => setForm({ ...form, loan_type_specific: e.target.checked })}
+                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+              />
+              <span className="text-sm font-medium text-gray-700">Loan Type Specific</span>
+            </label>
+
+            <label className="flex items-center gap-2 mb-3">
+              <input
+                type="checkbox"
+                checked={!!form.borrower_type_specific}
+                onChange={(e) => setForm({ ...form, borrower_type_specific: e.target.checked })}
+                className="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+              />
+              <span className="text-sm font-medium text-gray-700">Borrower Type Specific</span>
             </label>
           </div>
         </div>
@@ -1321,7 +1273,7 @@ function AssessmentYearModal({ title, form, setForm, onClose, onSave, financialY
             className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
             onClick={onSave}
           >
-            View
+            Save
           </button>
         </div>
       </div>
@@ -1329,7 +1281,7 @@ function AssessmentYearModal({ title, form, setForm, onClose, onSave, financialY
   );
 }
 
-function DaysModal({ title, form, setForm, onClose, onSave }) {
+function DaysModal({ form, setForm, onClose, onSave }) {
   const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const toggle = (d) => {
     const has = form.days.includes(d);
@@ -1337,17 +1289,13 @@ function DaysModal({ title, form, setForm, onClose, onSave }) {
     setForm({ ...form, days: next });
   };
   return (
-    <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center"
-      style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}
-    >
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center">
       <div
         className="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm"
         onClick={onClose}
-        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
       />
-      <div className="relative bg-white rounded-xl w-full max-w-md p-6 shadow-xl z-[10000]" onClick={(e) => e.stopPropagation()}>
-        <h3 className="text-lg font-semibold mb-4">{title}</h3>
+      <div className="relative bg-white rounded-xl w-full max-w-md p-6 shadow-xl z-[10000]">
+        <h3 className="text-lg font-semibold mb-4">Add Working Days</h3>
         <div className="grid grid-cols-3 gap-3">
           {days.map((d) => (
             <label key={d} className="flex items-center gap-2 text-sm">
@@ -1361,29 +1309,29 @@ function DaysModal({ title, form, setForm, onClose, onSave }) {
           ))}
         </div>
         <div className="flex justify-end gap-3 mt-4">
-          <button className="px-4 py-2 border rounded-lg hover:bg-gray-50" onClick={onClose}>Cancel</button>
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700" onClick={onSave}>Save</button>
+          <button className="px-4 py-2 border rounded-lg hover:bg-gray-50" onClick={onClose}>
+            Cancel
+          </button>
+          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700" onClick={onSave}>
+            Save
+          </button>
         </div>
       </div>
     </div>
   );
 }
 
-function WorkingHoursModal({ title, form, setForm, onClose, onSave }) {
+function WorkingHoursModal({ form, setForm, onClose, onSave }) {
   return (
-    <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center"
-      style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}
-    >
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center">
       <div
         className="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm"
         onClick={onClose}
-        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
       />
-      <div className="relative bg-white rounded-xl w-full max-w-md p-6 shadow-xl z-[10000]" onClick={(e) => e.stopPropagation()}>
-        <h3 className="text-lg font-semibold mb-4">{title}</h3>
+      <div className="relative bg-white rounded-xl w-full max-w-md p-6 shadow-xl z-[10000]">
+        <h3 className="text-lg font-semibold mb-4">Add Working Hours</h3>
         <label className="block mb-3">
-          Start Time
+          <span className="text-sm font-medium text-gray-700">Start Time</span>
           <input
             type="time"
             value={form.start_time || ""}
@@ -1392,7 +1340,7 @@ function WorkingHoursModal({ title, form, setForm, onClose, onSave }) {
           />
         </label>
         <label className="block mb-3">
-          End Time
+          <span className="text-sm font-medium text-gray-700">End Time</span>
           <input
             type="time"
             value={form.end_time || ""}
@@ -1401,27 +1349,27 @@ function WorkingHoursModal({ title, form, setForm, onClose, onSave }) {
           />
         </label>
         <div className="flex justify-end gap-3 mt-4">
-          <button className="px-4 py-2 border rounded-lg hover:bg-gray-50" onClick={onClose}>Cancel</button>
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700" onClick={onSave}>Save</button>
+          <button className="px-4 py-2 border rounded-lg hover:bg-gray-50" onClick={onClose}>
+            Cancel
+          </button>
+          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700" onClick={onSave}>
+            Save
+          </button>
         </div>
       </div>
     </div>
   );
 }
 
-function OvertimeModal({ title, form, setForm, onClose, onSave }) {
+function OvertimeModal({ form, setForm, onClose, onSave }) {
   return (
-    <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center"
-      style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 }}
-    >
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center">
       <div
         className="absolute inset-0 bg-black bg-opacity-50 backdrop-blur-sm"
         onClick={onClose}
-        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
       />
-      <div className="relative bg-white rounded-xl w-full max-w-md p-6 shadow-xl z-[10000]" onClick={(e) => e.stopPropagation()}>
-        <h3 className="text-lg font-semibold mb-4">{title}</h3>
+      <div className="relative bg-white rounded-xl w-full max-w-md p-6 shadow-xl z-[10000]">
+        <h3 className="text-lg font-semibold mb-4">Add Overtime</h3>
         <label className="flex items-center gap-2 mb-3">
           <input
             type="checkbox"
@@ -1431,7 +1379,7 @@ function OvertimeModal({ title, form, setForm, onClose, onSave }) {
           <span>Enable Overtime</span>
         </label>
         <label className="block mb-3">
-          Rate Multiplier
+          <span className="text-sm font-medium text-gray-700">Rate Multiplier</span>
           <input
             type="number"
             step="0.1"
@@ -1442,8 +1390,12 @@ function OvertimeModal({ title, form, setForm, onClose, onSave }) {
           />
         </label>
         <div className="flex justify-end gap-3 mt-4">
-          <button className="px-4 py-2 border rounded-lg hover:bg-gray-50" onClick={onClose}>Cancel</button>
-          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700" onClick={onSave}>Save</button>
+          <button className="px-4 py-2 border rounded-lg hover:bg-gray-50" onClick={onClose}>
+            Cancel
+          </button>
+          <button className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700" onClick={onSave}>
+            Save
+          </button>
         </div>
       </div>
     </div>
