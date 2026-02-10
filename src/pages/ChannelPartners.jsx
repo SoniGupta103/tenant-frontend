@@ -155,23 +155,6 @@ export default function ChannelPartners() {
 
   const [form, setForm] = useState(initialForm);
 
-  // useEffect(() => {
-  //   const loadInitialData = async () => {
-  //     try {
-  //       const [partnerData, stateData] = await Promise.all([
-  //         partnerAPI.getAll(),
-  //         locationAPI.getStates()
-  //       ]);
-  //       setPartners(Array.isArray(partnerData) ? partnerData : []);
-  //       setStates(Array.isArray(stateData) ? stateData : []);
-  //     } catch (err) {
-  //       console.error("Load Error:", err);
-  //       setValidationError("Failed to load partners from server.");
-  //     }
-  //   };
-  //   loadInitialData();
-  // }, []);
-
   // Add this useEffect back (around line 160, after your static data definitions)
 useEffect(() => {
   const loadInitialData = async () => {
@@ -185,42 +168,6 @@ useEffect(() => {
   };
   loadInitialData();
 }, []);
-
-
-  // useEffect(() => {
-  //   locationAPI.getCountries().then(data => setCountries(data));
-  // }, []);
-
-  // useEffect(() => {
-  //   const country = editing ? editing.country : form.country;
-
-  //   if (country) {
-  //     locationAPI.getStates(country).then(data => {
-  //       setStates(data);
-
-  //       if (!editing) {
-  //         setForm(prev => ({ ...prev, state: '', city: '' }));
-  //         setCities([]);
-  //       }
-  //     });
-  //   }
-  // }, [form.country, editing?.country]); 
-
-  // useEffect(() => {
-  //   const state = editing ? editing.state : form.state;
-
-  //   if (state) {
-  //     locationAPI.getCities(state).then(data => {
-  //       setCities(data);
-
-  //       if (!editing) {
-  //         setForm(prev => ({ ...prev, city: '' }));
-  //       }
-  //     });
-  //   } else {
-  //     setCities([]);
-  //   }
-  // }, [form.state, editing?.state]);
 
   const [countries] = useState([
   { name: 'India', value: 'India' },
@@ -252,21 +199,6 @@ const [cities] = useState([
     if (!data.companyName.trim()) return "Company Name is required";
     return null;
   };
-
-  // const handleSave = async () => {
-  //   const errorMsg = validate(form);
-  //   if (errorMsg) { setValidationError(errorMsg); return; }
-
-  //   try {
-  //     const newPartner = await partnerAPI.create(form);
-  //     setPartners(prev => [...prev, newPartner]);
-  //     setCreating(false);
-  //     setForm(initialForm);
-  //     setValidationError("");
-  //   } catch (e) {
-  //     setValidationError("Failed to save partner to database.");
-  //   }
-  // };
 
   const handleSave = async () => {
   const errorMsg = validate(form);

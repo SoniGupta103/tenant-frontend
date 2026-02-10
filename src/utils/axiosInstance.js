@@ -1,4 +1,3 @@
-// src/utils/axiosInstance.js
 import axios from "axios";
 import authService from "../services/authService";
 
@@ -18,6 +17,11 @@ const noAuthUrls = [
   "locations/countries/",
   "locations/states/",
   "locations/cities/",
+// IMPORTANT: paths must be RELATIVE to baseURL
+const noAuthUrls = [
+  "/token/",
+  "/token/refresh/",
+  "/tenants/signup/",
 ];
 
 axiosInstance.interceptors.request.use(

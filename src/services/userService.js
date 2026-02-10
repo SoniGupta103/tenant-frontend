@@ -23,4 +23,3 @@ export const userAPI = {
     return axiosInstance.delete(`${BASE_URL}${id}/`);
   }
 };
-
