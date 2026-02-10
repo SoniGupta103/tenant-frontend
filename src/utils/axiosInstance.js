@@ -8,16 +8,7 @@ const axiosInstance = axios.create({
   withCredentials: false,
 });
 
-// ✅ RELATIVE PATHS ONLY
-const noAuthUrls = [
-  "tenant/signup/",
-  "api/token/",
-  "api/token/refresh/",
-  "product/",
-  "locations/countries/",
-  "locations/states/",
-  "locations/cities/",
-// IMPORTANT: paths must be RELATIVE to baseURL
+
 const noAuthUrls = [
   "/token/",
   "/token/refresh/",
