@@ -159,14 +159,11 @@ export default function Calendar() {
     }
 
     const payload = {
-      name: fyForm.name,
-      start: fyForm.start,
-      end: fyForm.end,
-      is_active: fyForm.status === "Active",
-      created_by: fyForm.created_by || "current_user", // Replace with actual user ID
-      created_date: new Date().toISOString().split('T')[0]
-    };
-    
+  start_date: fyForm.start,
+  end_date: fyForm.end,
+  status: fyForm.status.toLowerCase(), // "active" | "inactive"
+};
+
     calendarAPI
       .createFinancialYear(payload)
       .then((res) => {
