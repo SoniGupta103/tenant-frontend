@@ -1,6 +1,6 @@
 import axiosInstance from "../utils/axiosInstance";
 
-const BASE_URL = "tenants/categories/"; // relative to axiosInstance baseURL
+const BASE_URL = "tenant/categories/"; // relative to axiosInstance baseURL
 
 export const getCategories = async () => {
   try {

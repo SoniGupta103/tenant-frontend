@@ -135,10 +135,13 @@ export default function Rules() {
   }
 
   async function saveRules() {
-    if (!tenantId) {
-      alert("Tenant missing.");
-      return;
-    }
+    // if (!tenantId) {
+    //   alert("Tenant missing.");
+    //   return;
+    // }
+
+    // allow global rules when tenant missing
+
 
     setLoading(true);
     try {
