@@ -1,19 +1,73 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useParams } from "react-router-dom";
 import { 
-  BanknotesIcon, CalendarDaysIcon, DocumentArrowDownIcon, 
-  ArrowPathIcon, CheckBadgeIcon, ClockIcon 
+  BanknotesIcon, DocumentArrowDownIcon, CheckBadgeIcon 
 } from "@heroicons/react/24/outline";
-
-// Mock Amortization Schedule
-const MOCK_SCHEDULE = [
-  { inst: 1, date: "05-Jan-2025", amount: 12500, principal: 10000, interest: 2500, status: "PAID", paid_date: "05-Jan-2025" },
-  { inst: 2, date: "05-Feb-2025", amount: 12500, principal: 10100, interest: 2400, status: "PAID", paid_date: "04-Feb-2025" },
-  { inst: 3, date: "05-Mar-2025", amount: 12500, principal: 10200, interest: 2300, status: "PENDING", paid_date: "-" },
-  { inst: 4, date: "05-Apr-2025", amount: 12500, principal: 10300, interest: 2200, status: "UPCOMING", paid_date: "-" },
-];
+import { loanAccountAPI } from "../services/loanAccountService";
 
 export default function LoanAccount() {
+  const { id } = useParams(); // URL: /loan-account/:id
   const [activeTab, setActiveTab] = useState("SCHEDULE");
+  const [loanDetails, setLoanDetails] = useState(null);
+  const [schedule, setSchedule] = useState([]);
+  const [transactions, setTransactions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Fetch loan account details, schedule, and transactions
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        setLoading(true);
+        const [loanRes, scheduleRes, transactionsRes] = await Promise.all([
+          loanAccountAPI.getAccountById(id),
+          loanAccountAPI.getSchedule(id),
+          loanAccountAPI.getTransactions(id),
+        ]);
+
+        setLoanDetails(loanRes.data);
+        setSchedule(scheduleRes.data);
+        setTransactions(transactionsRes.data || []);
+      } catch (err) {
+        console.error(err);
+        setError("Failed to fetch loan details.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchData();
+  }, [id]);
+
+  // Download statement
+  const handleDownloadStatement = async () => {
+    try {
+      const res = await loanAccountAPI.downloadStatement(id);
+      const url = window.URL.createObjectURL(new Blob([res.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `LoanStatement-${id}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (err) {
+      console.error("Failed to download statement", err);
+    }
+  };
+
+  // Foreclose / generate NOC
+  const handleForeclose = async () => {
+    try {
+      await loanAccountAPI.forecloseAccount(id, {}); // Pass required payload
+      alert("Foreclosure / NOC request submitted successfully");
+    } catch (err) {
+      console.error(err);
+      alert("Failed to foreclose account");
+    }
+  };
+
+  if (loading) return <p className="p-8">Loading...</p>;
+  if (error) return <p className="p-8 text-red-600">{error}</p>;
 
   return (
     <div className="p-8 max-w-[1600px] mx-auto min-h-screen bg-slate-50 animate-fade-in">
@@ -25,44 +79,55 @@ export default function LoanAccount() {
         <div className="relative z-10 flex justify-between items-start">
           <div>
             <div className="flex items-center gap-3 mb-2">
-              <span className="bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border border-emerald-500/30">Active Loan</span>
-              <h1 className="text-3xl font-black tracking-tight">LA-2024-8892</h1>
+              <span className="bg-emerald-500/20 text-emerald-300 px-3 py-1 rounded-full text-xs font-bold uppercase tracking-wider border border-emerald-500/30">
+                {loanDetails.status || "Active Loan"}
+              </span>
+              <h1 className="text-3xl font-black tracking-tight">{loanDetails.loan_number}</h1>
             </div>
-            <p className="text-slate-400 font-medium text-lg">Borrower: <span className="text-white">Amit Kumar Sharma</span></p>
+            <p className="text-slate-400 font-medium text-lg">
+              Borrower: <span className="text-white">{loanDetails.borrower}</span>
+            </p>
           </div>
           
           <div className="flex gap-3">
-            <button className="bg-white/10 hover:bg-white/20 px-5 py-2.5 rounded-xl font-bold text-sm backdrop-blur-sm transition flex items-center gap-2">
+            <button 
+              onClick={handleDownloadStatement} 
+              className="bg-white/10 hover:bg-white/20 px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2"
+            >
               <DocumentArrowDownIcon className="w-5 h-5" /> Statement
             </button>
-            <button className="bg-emerald-600 hover:bg-emerald-500 px-5 py-2.5 rounded-xl font-bold text-sm shadow-lg shadow-emerald-900/20 flex items-center gap-2">
+            <button 
+              onClick={handleForeclose} 
+              className="bg-emerald-600 hover:bg-emerald-500 px-5 py-2.5 rounded-xl font-bold text-sm flex items-center gap-2"
+            >
               <CheckBadgeIcon className="w-5 h-5" /> Foreclose / NOC
             </button>
           </div>
         </div>
 
+        {/* Loan Summary */}
         <div className="grid grid-cols-4 gap-8 mt-12 relative z-10">
           <div>
             <p className="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">Loan Amount</p>
-            <p className="text-3xl font-mono font-bold">₹5,00,000</p>
+            <p className="text-3xl font-mono font-bold">₹{loanDetails.amount.toLocaleString()}</p>
           </div>
           <div>
             <p className="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">Outstanding</p>
-            <p className="text-3xl font-mono font-bold text-orange-400">₹3,45,200</p>
+            <p className="text-3xl font-mono font-bold text-orange-400">₹{loanDetails.outstanding?.toLocaleString() || 0}</p>
           </div>
           <div>
             <p className="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">Next EMI</p>
-            <p className="text-3xl font-mono font-bold">05 Mar</p>
-            <p className="text-xs text-slate-400 mt-1">₹12,500 due</p>
+            <p className="text-3xl font-mono font-bold">{loanDetails.next_emi_date || '-'}</p>
+            <p className="text-xs text-slate-400 mt-1">₹{loanDetails.next_emi_amount?.toLocaleString() || 0} due</p>
           </div>
           <div>
             <p className="text-slate-400 text-xs font-bold uppercase tracking-widest mb-1">Tenure Progress</p>
             <div className="flex items-end gap-2">
-              <span className="text-3xl font-mono font-bold">12</span>
-              <span className="text-slate-400 mb-1 font-bold">/ 48 Months</span>
+              <span className="text-3xl font-mono font-bold">{loanDetails.tenure_completed || 0}</span>
+              <span className="text-slate-400 mb-1 font-bold">/ {loanDetails.tenure_total || 0} Months</span>
             </div>
             <div className="w-full bg-slate-700 h-1.5 rounded-full mt-3 overflow-hidden">
-              <div className="bg-emerald-500 w-1/4 h-full"></div>
+              <div className="bg-emerald-500" style={{ width: `${(loanDetails.tenure_completed / loanDetails.tenure_total) * 100 || 0}%`, height: "100%" }}></div>
             </div>
           </div>
         </div>
@@ -85,7 +150,7 @@ export default function LoanAccount() {
         ))}
       </div>
 
-      {/* Schedule Content */}
+      {/* Tab Content */}
       {activeTab === 'SCHEDULE' && (
         <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
           <table className="w-full text-left">
@@ -101,7 +166,7 @@ export default function LoanAccount() {
               </tr>
             </thead>
             <tbody className="text-sm divide-y divide-slate-100">
-              {MOCK_SCHEDULE.map((row) => (
+              {schedule.map(row => (
                 <tr key={row.inst} className="hover:bg-slate-50 transition">
                   <td className="px-6 py-4 font-bold text-slate-700">{row.inst}</td>
                   <td className="px-6 py-4 font-mono text-slate-600">{row.date}</td>
@@ -125,11 +190,44 @@ export default function LoanAccount() {
         </div>
       )}
 
-      {/* Placeholders for other tabs */}
       {activeTab === 'TRANSACTIONS' && (
+        <div className="bg-white p-6 rounded-2xl border border-dashed border-slate-300">
+          {transactions.length === 0 ? (
+            <div className="text-center text-slate-400">
+              <BanknotesIcon className="w-12 h-12 mx-auto mb-4" />
+              <p className="font-bold">No transactions available</p>
+            </div>
+          ) : (
+            <table className="w-full text-left">
+              <thead className="bg-slate-50 text-slate-500 font-bold uppercase tracking-widest text-[10px] border-b border-slate-200">
+                <tr>
+                  <th className="px-6 py-3">Date</th>
+                  <th className="px-6 py-3">Description</th>
+                  <th className="px-6 py-3">Amount</th>
+                  <th className="px-6 py-3">Type</th>
+                  <th className="px-6 py-3">Balance</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100 text-sm">
+                {transactions.map(tx => (
+                  <tr key={tx.id} className="hover:bg-slate-50 transition">
+                    <td className="px-6 py-3 font-mono text-slate-600">{tx.date}</td>
+                    <td className="px-6 py-3">{tx.description}</td>
+                    <td className="px-6 py-3 font-bold">₹{tx.amount.toLocaleString()}</td>
+                    <td className="px-6 py-3">{tx.type}</td>
+                    <td className="px-6 py-3 font-mono">₹{tx.balance.toLocaleString()}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+        </div>
+      )}
+
+      {activeTab === 'DOCUMENTS' && (
         <div className="bg-white p-12 rounded-2xl border border-dashed border-slate-300 text-center">
-          <BanknotesIcon className="w-12 h-12 text-slate-300 mx-auto mb-4" />
-          <p className="text-slate-500 font-bold">Transaction Ledger Module</p>
+          <DocumentArrowDownIcon className="w-12 h-12 text-slate-300 mx-auto mb-4" />
+          <p className="text-slate-500 font-bold">Loan Documents Module</p>
         </div>
       )}
     </div>
