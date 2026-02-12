@@ -11,52 +11,55 @@ export default function DisbursementQueue() {
   const [loading, setLoading] = useState(true);
   const [processingId, setProcessingId] = useState(null);
 
-  useEffect(() => {
-    const fetchQueue = async () => {
-      try {
-        setLoading(true);
-        const data = await disbursementAPI.getQueue();
+  const fetchQueue = async () => {
+    try {
+      setLoading(true);
+      const data = await disbursementAPI.getQueue();
 
-        console.log("Disbursement Queue API:", data);
-
-        // handle both array & paginated response
-        if (Array.isArray(data)) {
-          setQueue(data);
-        } else if (Array.isArray(data?.results)) {
-          setQueue(data.results);
-        } else {
-          setQueue([]);
-        }
-      } catch (error) {
-        console.error("Failed to load disbursement queue:", error);
+      if (Array.isArray(data)) {
+        setQueue(data);
+      } else if (Array.isArray(data?.results)) {
+        setQueue(data.results);
+      } else {
         setQueue([]);
-      } finally {
-        setLoading(false);
       }
-    };
+    } catch (error) {
+      console.error("Failed to load disbursement queue:", error);
+      setQueue([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  useEffect(() => {
     fetchQueue();
   }, []);
 
   const handleDisburse = async (loan) => {
-    if (
-      !window.confirm(
-        `Confirm transfer of ₹${loan.amount.toLocaleString()} to ${loan.name}?`
-      )
-    )
-      return;
+    const amount = Number(loan?.amount || 0);
 
-    setProcessingId(loan.id);
+    const confirmed = window.confirm(
+      `Confirm transfer of ₹${amount.toLocaleString()} for Loan Account ID ${loan.id}?`
+    );
+
+    if (!confirmed) return;
 
     try {
+      setProcessingId(loan.id);
+
       await disbursementAPI.disburse(loan.id);
 
+      // Optimistic UI update
       setQueue((prev) => prev.filter((q) => q.id !== loan.id));
 
-      alert(`💰 Funds transferred successfully to ${loan.bank}!`);
+      alert("Funds transferred successfully.");
     } catch (error) {
       console.error("Disbursement failed:", error);
-      alert("Disbursement failed. Please try again.");
+      alert(
+        error?.detail ||
+          error?.message ||
+          "Disbursement failed. Please try again."
+      );
     } finally {
       setProcessingId(null);
     }
@@ -81,7 +84,7 @@ export default function DisbursementQueue() {
             Disbursement Queue
           </h1>
           <p className="text-sm text-gray-500">
-            Release funds for signed loan applications
+            Release funds for approved loan accounts
           </p>
         </div>
       </div>
@@ -97,7 +100,7 @@ export default function DisbursementQueue() {
                 Amount
               </th>
               <th className="px-6 py-4 text-xs font-bold text-gray-500">
-                Bank
+                Bank Detail
               </th>
               <th className="px-6 py-4 text-xs font-bold text-gray-500 text-right">
                 Action
@@ -113,45 +116,50 @@ export default function DisbursementQueue() {
                 </td>
               </tr>
             ) : (
-              queue.map((loan) => (
-                <tr key={loan.id} className="hover:bg-gray-50">
-                  <td className="px-6 py-4">
-                    <div className="font-semibold">{loan.name}</div>
-                    <div className="text-xs text-gray-500">
-                      Application ID: {loan.id}
-                    </div>
-                  </td>
+              queue.map((loan) => {
+                const amount = Number(loan?.amount || 0);
 
-                  <td className="px-6 py-4 font-bold text-green-700">
-                    ₹{loan.amount.toLocaleString()}
-                  </td>
+                return (
+                  <tr key={loan.id} className="hover:bg-gray-50">
+                    <td className="px-6 py-4">
+                      <div className="font-semibold">
+                        {loan.applicant || "-"}
+                      </div>
+                      <div className="text-xs text-gray-500">
+                        Loan Account ID: {loan.id}
+                      </div>
+                    </td>
 
-                  <td className="px-6 py-4">
-                    <div>{loan.bank}</div>
-                    <div className="text-xs text-gray-500">{loan.ifsc}</div>
-                  </td>
+                    <td className="px-6 py-4 font-bold text-green-700">
+                      ₹{amount.toLocaleString()}
+                    </td>
 
-                  <td className="px-6 py-4 text-right">
-                    <button
-                      onClick={() => handleDisburse(loan)}
-                      disabled={processingId === loan.id}
-                      className="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-semibold"
-                    >
-                      {processingId === loan.id ? (
-                        <>
-                          Processing
-                          <ArrowPathIcon className="h-4 w-4 animate-spin" />
-                        </>
-                      ) : (
-                        <>
-                          Disburse
-                          <ArrowRightIcon className="h-4 w-4" />
-                        </>
-                      )}
-                    </button>
-                  </td>
-                </tr>
-              ))
+                    <td className="px-6 py-4">
+                      {loan.bank || "-"}
+                    </td>
+
+                    <td className="px-6 py-4 text-right">
+                      <button
+                        onClick={() => handleDisburse(loan)}
+                        disabled={processingId === loan.id}
+                        className="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white px-4 py-2 rounded-lg text-sm font-semibold transition"
+                      >
+                        {processingId === loan.id ? (
+                          <>
+                            Processing
+                            <ArrowPathIcon className="h-4 w-4 animate-spin" />
+                          </>
+                        ) : (
+                          <>
+                            Disburse
+                            <ArrowRightIcon className="h-4 w-4" />
+                          </>
+                        )}
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })
             )}
           </tbody>
         </table>

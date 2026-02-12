@@ -86,7 +86,7 @@ export default function Collections() {
                   <div className="font-bold text-gray-900">{loan.name}</div>
                   <div className="text-xs text-gray-500">{loan.id}</div>
                 </td>
-                <td className="px-6 py-4 text-red-600 font-bold">₹{Number(loan.amount || 0).toLocaleString()}
+                <td className="px-6 py-4 text-red-600 font-bold">₹{Number(loan.overdue_amount || 0).toLocaleString()}
 </td>
 
                 <td className="px-6 py-4 font-mono">{loan.dpd} Days</td>

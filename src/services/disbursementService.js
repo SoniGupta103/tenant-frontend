@@ -1,19 +1,37 @@
 import axiosInstance from "../utils/axiosInstance";
 
+const BASE_URL = "disbursement";
+
 export const disbursementAPI = {
-  // GET /api/v1/disbursement/disbursement-queue/
+  /**
+   * Fetch loan accounts pending for disbursement
+   * GET /api/v1/disbursement/disbursement-queue/
+   */
   getQueue: async () => {
-    const res = await axiosInstance.get(
-      "disbursement/disbursement-queue/"
-    );
-    return res.data;
+    try {
+      const response = await axiosInstance.get(
+        `${BASE_URL}/disbursement-queue/`
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error fetching disbursement queue:", error);
+      throw error.response?.data || "Failed to fetch disbursement queue";
+    }
   },
 
-  // POST /api/v1/disbursement/disburse-loan/<application_id>/
-  disburse: async (applicationId) => {
-    const res = await axiosInstance.post(
-      `disbursement/disburse-loan/${applicationId}/`
-    );
-    return res.data;
+  /**
+   * Trigger loan disbursement
+   * POST /api/v1/disbursement/disburse/<loan_account_id>/
+   */
+  disburse: async (loanAccountId) => {
+    try {
+      const response = await axiosInstance.post(
+        `${BASE_URL}/disburse/${loanAccountId}/`
+      );
+      return response.data;
+    } catch (error) {
+      console.error("Error during loan disbursement:", error);
+      throw error.response?.data || "Disbursement failed";
+    }
   },
 };
