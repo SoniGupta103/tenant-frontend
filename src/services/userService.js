@@ -1,6 +1,6 @@
 import axiosInstance from "../utils/axiosInstance";
 
-const BASE_URL = "user/users/";  // Changed from "users/users/" to "user/users/"
+const BASE_URL = "tenantuser/users/";  // Changed from "users/users/" to "user/users/"
 
 export const userAPI = {
   // GET ALL USERS

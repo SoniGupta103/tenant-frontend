@@ -189,10 +189,11 @@ export default function Users() {
       ]);
 
       const allUsers = usersRes.data || [];
-      const tenantUsers = allUsers.filter(u => 
-        String(u.tenant_id) === String(currentTenant) || 
-        String(u.tenant) === String(currentTenant)
-      );
+      // const tenantUsers = allUsers.filter(u => 
+      //   String(u.tenant_id) === String(currentTenant) || 
+      //   String(u.tenant) === String(currentTenant)
+      // );
+      const tenantUsers = allUsers // tenant_id does not exist in model TenantUser
 
       setUsers(tenantUsers);
       setRoles(rolesRes.data || []);
@@ -222,8 +223,8 @@ export default function Users() {
         first_name: formData.first_name,
         last_name: formData.last_name,
         email: formData.email,
-        phone: formData.mobile_no,
-        role: formData.role_type,
+        mobile_number: formData.mobile_no,
+        role_type: formData.role_type,
         role_id: formData.role_id || null, // ✅ Send null for empty string
         is_active: formData.status === 'Active'
     };
@@ -396,7 +397,7 @@ export default function Users() {
                     <td className="px-8 py-5">
                         <div className="flex flex-col gap-1.5">
                             <div className="flex items-center gap-2 text-xs font-bold text-slate-600"><span className="text-slate-400"><Icons.Mail/></span> {u.email}</div>
-                            <div className="flex items-center gap-2 text-xs font-medium text-slate-500"><span className="text-slate-400"><Icons.Phone/></span> {u.phone || u.mobile_no || "-"}</div>
+                            <div className="flex items-center gap-2 text-xs font-medium text-slate-500"><span className="text-slate-400"><Icons.Phone/></span> {u.phone || u.mobile_number || "-"}</div>
                         </div>
                     </td>
                     <td className="px-8 py-5">
@@ -417,7 +418,7 @@ export default function Users() {
                     <td className="px-8 py-5 text-right">
                         <div className="flex justify-end gap-2 opacity-60 group-hover:opacity-100 transition-opacity">
                         <button onClick={() => setViewing(u)} className="p-2 text-slate-500 hover:bg-slate-100 rounded-lg transition"><Icons.Eye /></button>
-                        <button onClick={() => { setEditing({...u, mobile_no: u.phone || u.mobile_no, role_type: u.role || u.role_type, status: u.is_active ? "Active" : "Inactive", password: ""}); setValidationError(""); }} className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition"><Icons.Edit /></button>
+                        <button onClick={() => { setEditing({...u, mobile_no: u.phone || u.mobile_number, role_type: u.role || u.role_type, status: u.is_active ? "Active" : "Inactive", password: ""}); setValidationError(""); }} className="p-2 text-indigo-600 hover:bg-indigo-50 rounded-lg transition"><Icons.Edit /></button>
                         <button onClick={() => setDeleting(u)} className="p-2 text-rose-600 hover:bg-rose-50 rounded-lg transition"><Icons.Trash /></button>
                         </div>
                     </td>
@@ -552,7 +553,7 @@ export default function Users() {
                  </div>
                  <div className="space-y-4 bg-slate-50 rounded-2xl p-6 border border-slate-100">
                      <div className="flex justify-between border-b border-slate-200 pb-2"><span className="text-xs font-bold text-slate-400 uppercase">Email</span><span className="text-sm font-bold text-slate-700">{viewing.email}</span></div>
-                     <div className="flex justify-between border-b border-slate-200 pb-2"><span className="text-xs font-bold text-slate-400 uppercase">Mobile</span><span className="text-sm font-bold text-slate-700">{viewing.phone || viewing.mobile_no}</span></div>
+                     <div className="flex justify-between border-b border-slate-200 pb-2"><span className="text-xs font-bold text-slate-400 uppercase">Mobile</span><span className="text-sm font-bold text-slate-700">{viewing.phone || viewing.mobile_number}</span></div>
                      <div className="flex justify-between border-b border-slate-200 pb-2"><span className="text-xs font-bold text-slate-400 uppercase">Status</span><span className={`text-sm font-bold ${viewing.is_active || viewing.status === 'Active' ? 'text-emerald-600' : 'text-slate-500'}`}>{viewing.is_active ? "Active" : "Inactive"}</span></div>
                      <div className="flex justify-between"><span className="text-xs font-bold text-slate-400 uppercase">Role ID</span><span className="text-sm font-bold text-slate-700">{viewing.role_id || "N/A"}</span></div>
                  </div>

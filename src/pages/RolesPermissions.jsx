@@ -18,6 +18,7 @@ import {
   FunnelIcon,
   ArrowsUpDownIcon,
 } from "@heroicons/react/24/outline";
+import { rolesApi } from "../services/api.js";
 
 // =======================
 // Permission Key Mapping
@@ -574,8 +575,8 @@ export default function RolesPermissions() {
       return;
 
     try {
-      const res = await rolesApi.delete(roleId);
-      if (res.ok) {
+      const res = await roleAPI.delete(roleId);
+      if (res.status == 204) {
         showNotification("success", "Role deleted successfully");
         loadRoles();
       } else {
@@ -592,41 +593,41 @@ export default function RolesPermissions() {
     role_name: roleForm.name,
     description: roleForm.description,
     role_status: roleForm.status,
-    loan_management: [],
-    document_management: [],
-    system_administration: [],
-    analytics_reports: [],
-    branch_control: [],
+    // loan_management: [],
+    // document_management: [],
+    // system_administration: [],
+    // analytics_reports: [],
+    // branch_control: [],
   };
 
   Object.entries(roleForm.permissions).forEach(([key, enabled]) => {
     if (!enabled) return;
     const map = PERMISSION_KEY_MAP[key];
     if (map) {
-      payload[map.category].push(map.value);
+      payload[map.category] = map.value;
     }
   });
 
   return payload;
 };
-const transformRolePayload = (data) => ({
-  ...data,
-  loan_management: data.loan_management?.join(",") || "",
-  document_management: data.document_management?.join(",") || "",
-  system_administration: data.system_administration?.join(",") || "",
-  analytics_reports: data.analytics_reports?.join(",") || "",
-  branch_control: data.branch_control?.join(",") || "",
-});
+// const transformRolePayload = (data) => ({
+//   ...data,
+//   loan_management: data.loan_management?.join(",") || "",
+//   document_management: data.document_management?.join(",") || "",
+//   system_administration: data.system_administration?.join(",") || "",
+//   analytics_reports: data.analytics_reports?.join(",") || "",
+//   branch_control: data.branch_control?.join(",") || "",
+// });
 
 const handleRoleSubmit = async () => {
   try {
     // 1. Build payload from UI state
-    const rawPayload = buildBackendPayload();
+    const payload = buildBackendPayload();
 
     // 2. Transform for Django MultiSelectField
-    const payload = transformRolePayload(rawPayload);
+    // const payload = transformRolePayload(rawPayload);
 
-    console.log("Final Payload →", payload);
+    // console.log("Final Payload →", payload);
 
     // 3. API call
     const res = editingRole
