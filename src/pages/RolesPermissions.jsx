@@ -592,12 +592,7 @@ export default function RolesPermissions() {
     role_type: roleForm.role_type.toUpperCase(),
     role_name: roleForm.name,
     description: roleForm.description,
-    role_status: roleForm.status,
-    // loan_management: [],
-    // document_management: [],
-    // system_administration: [],
-    // analytics_reports: [],
-    // branch_control: [],
+    role_status: roleForm.status
   };
 
   Object.entries(roleForm.permissions).forEach(([key, enabled]) => {
@@ -610,26 +605,11 @@ export default function RolesPermissions() {
 
   return payload;
 };
-// const transformRolePayload = (data) => ({
-//   ...data,
-//   loan_management: data.loan_management?.join(",") || "",
-//   document_management: data.document_management?.join(",") || "",
-//   system_administration: data.system_administration?.join(",") || "",
-//   analytics_reports: data.analytics_reports?.join(",") || "",
-//   branch_control: data.branch_control?.join(",") || "",
-// });
 
 const handleRoleSubmit = async () => {
   try {
     // 1. Build payload from UI state
     const payload = buildBackendPayload();
-
-    // 2. Transform for Django MultiSelectField
-    // const payload = transformRolePayload(rawPayload);
-
-    // console.log("Final Payload →", payload);
-
-    // 3. API call
     const res = editingRole
       ? await roleAPI.update(editingRole.id, payload)
       : await roleAPI.create(payload);
