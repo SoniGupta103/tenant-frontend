@@ -96,7 +96,7 @@ function AppContent() {
         </>
       )}
 
-      <main className={shouldShowLayout ? "pl-64 pt-16 w-full" : "w-full"}>
+      <main className={shouldShowLayout ? "lg:ml-64 pt-28 lg:pt-16 w-full min-h-screen" : "w-full min-h-screen"}>
         <Routes>
           {/* ---------------- AUTH ROUTES ---------------- */}
           <Route path="/login" element={<Login />} />

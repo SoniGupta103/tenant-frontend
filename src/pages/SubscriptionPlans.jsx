@@ -92,114 +92,101 @@ export default function SubscriptionPlans() {
   const savings = (p) => p.monthlyPrice * 12 - p.yearlyPrice;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 px-6 py-16">
-      <div className="max-w-7xl mx-auto">
-        {/* HEADER */}
-        <div className="text-center max-w-3xl mx-auto mb-16">
-          <div className="inline-flex items-center gap-2 bg-indigo-100 text-indigo-600 px-4 py-1.5 rounded-full text-sm font-semibold mb-4">
-            <SparklesIcon className="w-4 h-4" />
-            Flexible Pricing
-          </div>
-          <h1 className="text-5xl font-extrabold tracking-tight text-gray-900">
-            Choose the plan that fits your growth
-          </h1>
-          <p className="mt-4 text-lg text-gray-600">
-            Simple, transparent pricing. Upgrade or cancel anytime.
-          </p>
+  <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50 px-4 md:px-6 py-10 md:py-16">
+    <div className="max-w-7xl mx-auto">
+
+      {/* HEADER */}
+      <div className="text-center max-w-3xl mx-auto mb-10 md:mb-16">
+        <div className="inline-flex items-center gap-2 bg-indigo-100 text-indigo-600 px-4 py-1.5 rounded-full text-sm font-semibold mb-4">
+          <SparklesIcon className="w-4 h-4" />
+          Flexible Pricing
         </div>
-
-        {/* BILLING TOGGLE */}
-        <div className="flex justify-center mb-14">
-          <div className="bg-white/70 backdrop-blur border rounded-2xl p-1 shadow-sm flex">
-            {["monthly", "yearly"].map((type) => (
-              <button
-                key={type}
-                onClick={() => setBillingCycle(type)}
-                className={`px-6 py-2 rounded-xl font-medium transition ${
-                  billingCycle === type
-                    ? "bg-indigo-600 text-white shadow"
-                    : "text-gray-600 hover:text-gray-900"
-                }`}
-              >
-                {type === "monthly" ? "Monthly" : "Yearly"}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* PLANS */}
-        {loading ? (
-          <div className="text-center text-gray-500">Loading plans…</div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
-            {normalizedPlans.map((plan) => (
-              <div
-                key={plan.id}
-                className={`relative rounded-3xl p-8 backdrop-blur bg-white/80 border transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl ${
-                  plan.popular
-                    ? "border-indigo-600 shadow-indigo-200"
-                    : "border-gray-200"
-                }`}
-              >
-                {plan.popular && (
-                  <div className="absolute -top-4 left-1/2 -translate-x-1/2">
-                    <span className="bg-indigo-600 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow">
-                      MOST POPULAR
-                    </span>
-                  </div>
-                )}
-
-                <h3 className="text-2xl font-bold text-gray-900 mb-3">
-                  {plan.name}
-                </h3>
-
-                <div className="mb-6">
-                  {plan.monthlyPrice === 0 ? (
-                    <span className="text-5xl font-extrabold">Free</span>
-                  ) : (
-                    <>
-                      <span className="text-5xl font-extrabold text-gray-900">
-                        ₹{price(plan)}
-                      </span>
-                      <span className="text-gray-500">
-                        /{billingCycle === "monthly" ? "mo" : "yr"}
-                      </span>
-                    </>
-                  )}
-                  {billingCycle === "yearly" && plan.monthlyPrice > 0 && (
-                    <p className="text-sm text-green-600 mt-1">
-                      Save ₹{savings(plan)} yearly
-                    </p>
-                  )}
-                </div>
-
-                <ul className="space-y-3 mb-8">
-                  {plan.features.map((f, i) => (
-                    <li key={i} className="flex gap-2 text-gray-700">
-                      <CheckCircleIcon className="w-5 h-5 text-green-600" />
-                      {f.name}
-                    </li>
-                  ))}
-                </ul>
-
-                <button
-                  onClick={() => handleSelectPlan(plan.id)}
-                  disabled={paying}
-                  className={`w-full py-3 rounded-xl font-semibold transition-all ${
-                    plan.popular
-                      ? "bg-indigo-600 text-white hover:bg-indigo-700"
-                      : "bg-gray-900 text-white hover:bg-gray-800"
-                  } disabled:opacity-60`}
-                >
-                  {paying ? "Processing…" : "Get Started"}
-                </button>
-              </div>
-            ))}
-          </div>
-        )}
+        <h1 className="text-3xl md:text-5xl font-extrabold tracking-tight text-gray-900">
+          Choose the plan that fits your growth
+        </h1>
+        <p className="mt-4 text-base md:text-lg text-gray-600">
+          Simple, transparent pricing. Upgrade or cancel anytime.
+        </p>
       </div>
+
+      {/* BILLING TOGGLE */}
+      <div className="flex justify-center mb-10 md:mb-14">
+        <div className="bg-white/70 backdrop-blur border rounded-2xl p-1 shadow-sm flex">
+          {["monthly", "yearly"].map((type) => (
+            <button
+              key={type}
+              onClick={() => setBillingCycle(type)}
+              className={`px-5 md:px-6 py-2 rounded-xl font-medium transition whitespace-nowrap ${
+                billingCycle === type ? "bg-indigo-600 text-white shadow" : "text-gray-600 hover:text-gray-900"
+              }`}
+            >
+              {type === "monthly" ? "Monthly" : "Yearly"}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* PLANS */}
+      {loading ? (
+        <div className="text-center text-gray-500">Loading plans…</div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-10">
+          {normalizedPlans.map((plan) => (
+            <div
+              key={plan.id}
+              className={`relative rounded-3xl p-6 md:p-8 backdrop-blur bg-white/80 border transition-all duration-300 hover:-translate-y-2 hover:shadow-2xl ${
+                plan.popular ? "border-indigo-600 shadow-indigo-200" : "border-gray-200"
+              }`}
+            >
+              {plan.popular && (
+                <div className="absolute -top-4 left-1/2 -translate-x-1/2">
+                  <span className="bg-indigo-600 text-white text-xs font-bold px-4 py-1.5 rounded-full shadow whitespace-nowrap">
+                    MOST POPULAR
+                  </span>
+                </div>
+              )}
+
+              <h3 className="text-xl md:text-2xl font-bold text-gray-900 mb-3">{plan.name}</h3>
+
+              <div className="mb-6">
+                {plan.monthlyPrice === 0 ? (
+                  <span className="text-4xl md:text-5xl font-extrabold">Free</span>
+                ) : (
+                  <>
+                    <span className="text-4xl md:text-5xl font-extrabold text-gray-900">₹{price(plan)}</span>
+                    <span className="text-gray-500">/{billingCycle === "monthly" ? "mo" : "yr"}</span>
+                  </>
+                )}
+                {billingCycle === "yearly" && plan.monthlyPrice > 0 && (
+                  <p className="text-sm text-green-600 mt-1">Save ₹{savings(plan)} yearly</p>
+                )}
+              </div>
+
+              <ul className="space-y-3 mb-8">
+                {plan.features.map((f, i) => (
+                  <li key={i} className="flex gap-2 text-gray-700">
+                    <CheckCircleIcon className="w-5 h-5 text-green-600 shrink-0" />
+                    {f.name}
+                  </li>
+                ))}
+              </ul>
+
+              <button
+                onClick={() => handleSelectPlan(plan.id)}
+                disabled={paying}
+                className={`w-full py-3 rounded-xl font-semibold transition-all ${
+                  plan.popular ? "bg-indigo-600 text-white hover:bg-indigo-700" : "bg-gray-900 text-white hover:bg-gray-800"
+                } disabled:opacity-60`}
+              >
+                {paying ? "Processing…" : "Get Started"}
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
-  );
+  </div>
+);
 }
 
 // import React, { useEffect, useState } from "react";

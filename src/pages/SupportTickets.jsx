@@ -42,72 +42,77 @@ export default function SupportTickets() {
   };
 
   return (
-    <div className="p-8 min-h-screen bg-slate-50 font-sans">
-      <div className="flex justify-between items-center mb-8">
-         <h1 className="text-3xl font-black text-slate-900 tracking-tight">Support Tickets</h1>
-         <button onClick={() => setShowModal(true)} className="flex items-center gap-2 px-5 py-3 bg-primary-600 text-white rounded-xl font-bold shadow-lg hover:bg-primary-700 transition">
-            <PlusIcon className="h-5 w-5" /> New Ticket
-         </button>
-      </div>
+  <div className="p-4 md:p-8 min-h-screen bg-slate-50 font-sans">
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-         {/* KPI Cards */}
-         <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
-             <div className="bg-orange-100 p-3 rounded-xl text-orange-600"><ClockIcon className="h-6 w-6"/></div>
-             <div><div className="text-2xl font-black text-slate-900">{tickets.filter(t=>t.status==='OPEN').length}</div><div className="text-xs font-bold text-slate-400 uppercase">Open Tickets</div></div>
-         </div>
-         <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
-             <div className="bg-emerald-100 p-3 rounded-xl text-emerald-600"><CheckCircleIcon className="h-6 w-6"/></div>
-             <div><div className="text-2xl font-black text-slate-900">{tickets.filter(t=>t.status==='RESOLVED').length}</div><div className="text-xs font-bold text-slate-400 uppercase">Resolved</div></div>
-         </div>
-         <div className="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
-             <div className="bg-blue-100 p-3 rounded-xl text-blue-600"><ChatBubbleLeftRightIcon className="h-6 w-6"/></div>
-             <div><div className="text-2xl font-black text-slate-900">{tickets.length}</div><div className="text-xs font-bold text-slate-400 uppercase">Total Volume</div></div>
-         </div>
-      </div>
+    {/* Header */}
+    <div className="flex flex-wrap justify-between items-center gap-4 mb-6 md:mb-8">
+      <h1 className="text-2xl md:text-3xl font-black text-slate-900 tracking-tight">Support Tickets</h1>
+      <button onClick={() => setShowModal(true)} className="flex items-center gap-2 px-4 md:px-5 py-2.5 md:py-3 bg-primary-600 text-white rounded-xl font-bold shadow-lg hover:bg-primary-700 transition whitespace-nowrap">
+        <PlusIcon className="h-5 w-5 shrink-0" /> New Ticket
+      </button>
+    </div>
 
-      <div className="mt-8 bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
-         <table className="w-full text-left">
-            <thead className="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase text-slate-500">
-               <tr>
-                  <th className="px-6 py-5">Ticket ID</th>
-                  <th className="px-6 py-5">Subject</th>
-                  <th className="px-6 py-5">Category</th>
-                  <th className="px-6 py-5">Priority</th>
-                  <th className="px-6 py-5">Status</th>
-                  <th className="px-6 py-5">Last Updated</th>
-               </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-               {loading ? <tr><td colSpan="6" className="p-8 text-center animate-pulse">Loading...</td></tr> : 
-                tickets.length === 0 ? <tr><td colSpan="6" className="p-8 text-center text-slate-400">No tickets found.</td></tr> :
-                tickets.map(t => (
-                  <tr key={t.id} className="hover:bg-slate-50 cursor-pointer">
-                     <td className="px-6 py-4 font-mono text-slate-600 text-xs">#{t.id}</td>
-                     <td className="px-6 py-4 font-bold text-slate-800">{t.subject}</td>
-                     <td className="px-6 py-4 text-xs font-bold text-slate-500 uppercase">{t.category}</td>
-                     <td className="px-6 py-4">
-                        <span className={`text-[10px] px-2 py-1 rounded font-bold uppercase ${
-                           t.priority === 'CRITICAL' ? 'bg-red-100 text-red-700' : 
-                           t.priority === 'HIGH' ? 'bg-orange-100 text-orange-700' : 'bg-blue-50 text-blue-700'
-                        }`}>{t.priority}</span>
-                     </td>
-                     <td className="px-6 py-4">
-                        <span className={`text-[10px] px-2 py-1 rounded font-bold uppercase border ${
-                           t.status === 'OPEN' ? 'bg-white border-slate-300 text-slate-600' : 'bg-green-50 border-green-200 text-green-700'
-                        }`}>{t.status}</span>
-                     </td>
-                     <td className="px-6 py-4 text-xs text-slate-400 font-medium">{t.updated_at}</td>
-                  </tr>
-                ))}
-            </tbody>
-         </table>
+    {/* KPI Cards */}
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 md:gap-6">
+      <div className="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
+        <div className="bg-orange-100 p-3 rounded-xl text-orange-600 shrink-0"><ClockIcon className="h-6 w-6"/></div>
+        <div><div className="text-2xl font-black text-slate-900">{tickets.filter(t=>t.status==='OPEN').length}</div><div className="text-xs font-bold text-slate-400 uppercase">Open Tickets</div></div>
       </div>
+      <div className="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
+        <div className="bg-emerald-100 p-3 rounded-xl text-emerald-600 shrink-0"><CheckCircleIcon className="h-6 w-6"/></div>
+        <div><div className="text-2xl font-black text-slate-900">{tickets.filter(t=>t.status==='RESOLVED').length}</div><div className="text-xs font-bold text-slate-400 uppercase">Resolved</div></div>
+      </div>
+      <div className="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
+        <div className="bg-blue-100 p-3 rounded-xl text-blue-600 shrink-0"><ChatBubbleLeftRightIcon className="h-6 w-6"/></div>
+        <div><div className="text-2xl font-black text-slate-900">{tickets.length}</div><div className="text-xs font-bold text-slate-400 uppercase">Total Volume</div></div>
+      </div>
+    </div>
+
+    {/* Table */}
+    <div className="mt-6 md:mt-8 bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden">
+      <div className="overflow-x-auto">
+        <table className="w-full text-left min-w-[600px]">
+          <thead className="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase text-slate-500">
+            <tr>
+              <th className="px-4 md:px-6 py-4 md:py-5">Ticket ID</th>
+              <th className="px-4 md:px-6 py-4 md:py-5">Subject</th>
+              <th className="px-4 md:px-6 py-4 md:py-5">Category</th>
+              <th className="px-4 md:px-6 py-4 md:py-5">Priority</th>
+              <th className="px-4 md:px-6 py-4 md:py-5">Status</th>
+              <th className="px-4 md:px-6 py-4 md:py-5">Last Updated</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {loading ? <tr><td colSpan="6" className="p-8 text-center animate-pulse">Loading...</td></tr> :
+             tickets.length === 0 ? <tr><td colSpan="6" className="p-8 text-center text-slate-400">No tickets found.</td></tr> :
+             tickets.map(t => (
+              <tr key={t.id} className="hover:bg-slate-50 cursor-pointer">
+                <td className="px-4 md:px-6 py-4 font-mono text-slate-600 text-xs whitespace-nowrap">#{t.id}</td>
+                <td className="px-4 md:px-6 py-4 font-bold text-slate-800">{t.subject}</td>
+                <td className="px-4 md:px-6 py-4 text-xs font-bold text-slate-500 uppercase whitespace-nowrap">{t.category}</td>
+                <td className="px-4 md:px-6 py-4">
+                  <span className={`text-[10px] px-2 py-1 rounded font-bold uppercase whitespace-nowrap ${
+                    t.priority === 'CRITICAL' ? 'bg-red-100 text-red-700' :
+                    t.priority === 'HIGH' ? 'bg-orange-100 text-orange-700' : 'bg-blue-50 text-blue-700'
+                  }`}>{t.priority}</span>
+                </td>
+                <td className="px-4 md:px-6 py-4">
+                  <span className={`text-[10px] px-2 py-1 rounded font-bold uppercase border whitespace-nowrap ${
+                    t.status === 'OPEN' ? 'bg-white border-slate-300 text-slate-600' : 'bg-green-50 border-green-200 text-green-700'
+                  }`}>{t.status}</span>
+                </td>
+                <td className="px-4 md:px-6 py-4 text-xs text-slate-400 font-medium whitespace-nowrap">{t.updated_at}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
 
       {/* CREATE MODAL */}
       {showModal && (
         <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
-           <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden animate-fade-in">
+        <div className="bg-white rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden animate-fade-in">
               <div className="bg-primary-600 px-6 py-4 flex justify-between items-center text-white">
                  <h3 className="font-bold">Create New Ticket</h3>
                  <button onClick={() => setShowModal(false)} className="hover:text-red-400">✕</button>

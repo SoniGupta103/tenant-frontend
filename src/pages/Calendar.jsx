@@ -426,7 +426,7 @@ export default function Calendar() {
   // -------------------- UI --------------------
   if (loading) {
     return (
-      <div className="p-6 space-y-8 bg-gray-50 min-h-screen flex items-center justify-center">
+      <div className="p-4 md:p-6 space-y-6 md:space-y-8 bg-gray-50 min-h-screen flex items-center justify-center">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto"></div>
           <p className="mt-4 text-gray-600">Loading calendar data...</p>
@@ -437,7 +437,7 @@ export default function Calendar() {
 
   if (error) {
     return (
-      <div className="p-6 space-y-8 bg-gray-50 min-h-screen flex items-center justify-center">
+      <div className="p-4 md:p-6 space-y-6 md:space-y-8 bg-gray-50 min-h-screen flex items-center justify-center">
         <div className="text-center max-w-md">
           <div className="text-red-600 text-4xl mb-4">⚠️</div>
           <p className="text-red-600 font-semibold mb-2">Connection Error</p>
@@ -463,13 +463,13 @@ export default function Calendar() {
 
   return (
     <>
-      <div className="p-6 space-y-8 bg-gray-50 min-h-screen">
-        <h1 className="text-2xl font-bold text-gray-800">Calendar Management</h1>
+      <div className="p-4 md:p-6 space-y-6 md:space-y-8 bg-gray-50 min-h-screen">
+<h1 className="text-xl md:text-2xl font-bold text-gray-800">Calendar Management</h1>
 
         <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
           {/* FINANCIAL YEARS */}
           <section className="bg-white rounded-xl shadow-md border p-4">
-            <div className="flex justify-between items-center mb-3">
+            <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
               <h2 className="text-lg font-semibold text-gray-700">
                 Manage Financial Year
               </h2>
@@ -538,7 +538,7 @@ export default function Calendar() {
 
           {/* ASSESSMENT YEARS */}
           <section className="bg-white rounded-xl shadow-md border p-4">
-            <div className="flex justify-between items-center mb-3">
+            <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
               <h2 className="text-lg font-semibold text-gray-700">
                 Manage Assessment Year
               </h2>
@@ -612,7 +612,7 @@ export default function Calendar() {
 
           {/* REPORTING PERIODS */}
           <section className="bg-white rounded-xl shadow-md border p-4">
-            <div className="flex justify-between items-center mb-3">
+            <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
               <h2 className="font-semibold text-gray-700">Manage Reporting Period</h2>
               <button
                 className="px-4 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
@@ -666,7 +666,7 @@ export default function Calendar() {
 
           {/* HOLIDAYS */}
           <section className="bg-white rounded-xl shadow-md border p-4">
-            <div className="flex justify-between items-center mb-3">
+            <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
               <h2 className="font-semibold text-gray-700">Manage Holidays</h2>
               <button
                 className="px-4 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
@@ -718,7 +718,7 @@ export default function Calendar() {
           
           {/* WORKING DAYS */}
           <section className="bg-white rounded-xl shadow-md border p-4">
-            <div className="flex justify-between items-center mb-3">
+            <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
               <h2 className="font-semibold text-gray-700">Manage Working Days</h2>
               <button
                 className="px-4 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
@@ -765,7 +765,7 @@ export default function Calendar() {
           
           {/* WORKING HOURS */}
           <section className="bg-white rounded-xl shadow-md border p-4">
-            <div className="flex justify-between items-center mb-3">
+            <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
               <h2 className="font-semibold text-gray-700">Manage Working Hours</h2>
               <button
                 className="px-4 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
@@ -814,7 +814,7 @@ export default function Calendar() {
           
           {/* OVERTIME */}
           <section className="bg-white rounded-xl shadow-md border p-4">
-            <div className="flex justify-between items-center mb-3">
+            <div className="flex flex-wrap justify-between items-center gap-2 mb-3">
               <h2 className="font-semibold text-gray-700">Manage Overtime</h2>
               <button
                 className="px-4 py-1 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
@@ -1049,7 +1049,7 @@ function FinancialYearModal({ form, setForm, onClose, onSave, financialYears, ge
           Financial Year follows Indian fiscal system (April 1 to March 31)
         </div>
 
-        <div className="grid grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <label className="block mb-3">
             <span className="text-sm font-medium text-gray-700">Start Date</span>
             <input

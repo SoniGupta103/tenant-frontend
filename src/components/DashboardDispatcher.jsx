@@ -1,22 +1,23 @@
 import React from "react";
 import { usePermissions } from "../hooks/usePermissions";
 
-// Specialized Dashboards
-import Dashboard from "../pages/Dashboard.jsx"; // Admin / Generic
-import SalesDashboardView from "../pages/dashboards/SalesDashboardView.jsx"; // Sales
-import CreditDashboardView from "../pages/dashboards/CreditDashboardView.jsx"; // Credit/Ops
-import CollectionDashboardView from "../pages/dashboards/CollectionDashboardView.jsx"; // Collections
+import Dashboard from "../pages/Dashboard.jsx";
+import SalesDashboardView from "../pages/dashboards/SalesDashboardView.jsx";
+import CreditDashboardView from "../pages/dashboards/CreditDashboardView.jsx";
+import CollectionDashboardView from "../pages/dashboards/CollectionDashboardView.jsx";
 
-// ✅ Point 8 Components
 import PersonaFocusWidget from "./PersonaFocusWidget.jsx";
 import EscalationWidget from "./EscalationWidget.jsx";
 
 export default function DashboardDispatcher() {
   const { roleType, loading } = usePermissions();
 
-  if (loading) return <div className="p-10 text-center text-gray-500">Initializing Workspace...</div>;
+  if (loading) return (
+    <div className="flex items-center justify-center p-8 sm:p-10 min-h-[200px]">
+      <p className="text-center text-gray-500 text-sm sm:text-base">Initializing Workspace...</p>
+    </div>
+  );
 
-  // Logic to determine base view
   let DashboardComponent;
   switch (roleType) {
     case 'sales':
@@ -31,25 +32,25 @@ export default function DashboardDispatcher() {
       DashboardComponent = CollectionDashboardView;
       break;
     default:
-      DashboardComponent = Dashboard; // Admin or Manager
+      DashboardComponent = Dashboard;
       break;
   }
 
   return (
-    <div className="flex flex-col w-full">
-      {/* ✅ Point 8: Auto Persona Layer
-         This layer sits on top of ANY dashboard. 
-         It intercepts the user flow if there are urgent "Activity Clusters".
-         FIX: Hidden for 'admin' to prevent cluttering the main dashboard.
-      */}
-      {roleType !== 'admin' && <PersonaFocusWidget />}
+    <div className="flex flex-col w-full gap-4 sm:gap-6">
 
-      {/* ✅ Point 8: Hierarchy Layer
-         Visible specifically for roles that handle escalations (Admin/Manager).
-         We include it here to ensure it persists across role views if a manager mimics another role.
-      */}
+      {/* Persona Focus Widget — shown for non-admin roles */}
+      {roleType !== 'admin' && (
+        <div className="px-3 sm:px-0">
+          <PersonaFocusWidget />
+        </div>
+      )}
+
+      {/* Escalation Widget — shown for admin/manager only */}
       {(roleType === 'admin' || roleType === 'manager') && (
-        <EscalationWidget />
+        <div className="px-3 sm:px-0">
+          <EscalationWidget />
+        </div>
       )}
 
       {/* Base Dashboard View */}

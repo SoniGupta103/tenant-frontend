@@ -13,36 +13,35 @@ const Field = ({ s, onChange }) => {
 
   if (s.data_type === "BOOLEAN") {
     return (
-      <label className="flex items-center gap-2 text-sm">
+      <label className="flex items-center gap-2 text-sm cursor-pointer select-none">
         <input
           type="checkbox"
+          className="w-4 h-4 accent-primary-600 shrink-0"
           checked={s.value === "true"}
           onChange={(e) =>
             onChange(s.key, e.target.checked ? "true" : "false")
           }
         />
-        <span>{label}</span>
+        <span className="text-gray-700">{label}</span>
       </label>
     );
   }
 
   return (
     <div className="space-y-1">
-      <div className="text-sm text-gray-700">{label}</div>
+      <div className="text-sm font-medium text-gray-700">{label}</div>
       <div className="flex gap-2">
         <input
           type="text"
-          value={masked ? "••••" : s.value}
+          value={masked ? "••••••••" : s.value}
           onChange={(e) => !masked && onChange(s.key, e.target.value)}
-          className="flex-1 h-9 rounded-lg border border-gray-300 px-3"
+          className="flex-1 min-w-0 h-10 rounded-lg border border-gray-300 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
         />
         {s.is_encrypted && (
           <button
             type="button"
-            className="h-9 px-3 rounded-lg border"
-            onClick={() =>
-              onChange(s.key, s.value, { reveal: !s.reveal })
-            }
+            className="h-10 px-3 rounded-lg border border-gray-300 text-sm font-medium hover:bg-gray-50 transition whitespace-nowrap shrink-0"
+            onClick={() => onChange(s.key, s.value, { reveal: !s.reveal })}
           >
             {s.reveal ? "Hide" : "Reveal"}
           </button>
@@ -68,35 +67,46 @@ const SettingsModal = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center">
+    // p-4 outer wrapper ensures modal never touches screen edges on mobile
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div
         className="fixed inset-0 bg-black/30 backdrop-blur-sm"
         onClick={onClose}
       />
 
-      <div className="relative bg-white rounded-xl shadow-lg w-full max-w-2xl max-h-[80vh] overflow-hidden z-10">
-        <div className="p-6 overflow-auto">
-          <h3 className="text-lg font-semibold">{title}</h3>
-          <p className="text-xs text-gray-600 mb-4">{description}</p>
+      <div className="relative bg-white rounded-xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden z-10 flex flex-col">
+        {/* Scrollable body */}
+        <div className="p-5 md:p-6 overflow-auto flex-1">
+          <div className="flex items-start justify-between gap-3 mb-1">
+            <h3 className="text-base md:text-lg font-semibold text-gray-900">{title}</h3>
+            <button
+              onClick={onClose}
+              className="text-gray-400 hover:text-gray-700 text-xl leading-none shrink-0 transition"
+            >
+              ✕
+            </button>
+          </div>
+          <p className="text-xs text-gray-500 mb-5">{description}</p>
 
-          <div className="space-y-3">
+          <div className="space-y-4">
             {settings.map((s) => (
               <Field key={s.key} s={s} onChange={onChange} />
             ))}
           </div>
         </div>
 
-        <div className="p-4 border-t bg-gray-50 flex justify-end gap-2">
+        {/* Sticky footer */}
+        <div className="p-4 border-t bg-gray-50 flex flex-wrap justify-end gap-2 shrink-0">
           <button
             onClick={onClose}
-            className="h-9 px-3 rounded-lg border"
+            className="h-9 px-4 rounded-lg border border-gray-300 text-sm font-medium hover:bg-gray-100 transition whitespace-nowrap"
           >
             Cancel
           </button>
           <button
             onClick={onSave}
             disabled={saving}
-            className="h-9 px-3 rounded-lg bg-primary-600 text-white disabled:opacity-60"
+            className="h-9 px-4 rounded-lg bg-primary-600 text-white text-sm font-medium disabled:opacity-60 hover:bg-primary-700 transition whitespace-nowrap"
           >
             {saving ? "Saving..." : "Save Changes"}
           </button>
@@ -104,6 +114,15 @@ const SettingsModal = ({
       </div>
     </div>
   );
+};
+
+/* -----------------------------
+   Card icons (simple emoji fallbacks — swap with Heroicons if preferred)
+----------------------------- */
+const CARD_ICONS = {
+  loan: "💰",
+  system: "🛡️",
+  notify: "🔔",
 };
 
 /* -----------------------------
@@ -178,7 +197,6 @@ export default function Settings() {
           currency_symbol: loan[3].value,
         });
       }
-
       if (activeModal === "system") {
         await systemSettingsService.updateSystemSecurityConfig({
           password_min_length: Number(system[0].value),
@@ -186,7 +204,6 @@ export default function Settings() {
           allow_anonymous_signup: system[2].value === "true",
         });
       }
-
       if (activeModal === "notify") {
         await systemSettingsService.updateNotificationEmailConfig({
           notification_email: notify[0].value,
@@ -224,40 +241,56 @@ export default function Settings() {
     },
   };
 
+  const cards = [
+    { key: "loan",   title: "Loan Configuration",    desc: "Set default loan parameters and limits" },
+    { key: "system", title: "System & Security",      desc: "Manage security settings and policies" },
+    { key: "notify", title: "Notifications & Email",  desc: "Configure email and webhook settings" },
+  ];
+
   return (
-    <div className="p-6 space-y-6">
+    <div className="p-4 md:p-6 space-y-5 md:space-y-6">
+
+      {/* Page header */}
       <div>
-        <h2 className="text-xl font-semibold">Settings</h2>
-        <p className="text-sm text-gray-600">System Configuration</p>
+        <h2 className="text-xl md:text-2xl font-semibold text-gray-900">Settings</h2>
+        <p className="text-sm text-gray-500 mt-0.5">System Configuration</p>
       </div>
 
-      {error && <div className="bg-red-50 text-red-700 p-3 rounded">{error}</div>}
-      {success && <div className="bg-green-50 text-green-700 p-3 rounded">{success}</div>}
-      {loading && <div className="text-gray-500">Loading...</div>}
+      {/* Alerts */}
+      {error && (
+        <div className="bg-red-50 text-red-700 border border-red-200 p-3 rounded-lg text-sm">
+          {error}
+        </div>
+      )}
+      {success && (
+        <div className="bg-green-50 text-green-700 border border-green-200 p-3 rounded-lg text-sm">
+          {success}
+        </div>
+      )}
+      {loading && (
+        <div className="text-sm text-gray-500 animate-pulse">Loading settings…</div>
+      )}
 
-      {/* Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {[
-          { key: "loan", title: "Loan Configuration", desc: "Set default loan parameters and limits" },
-          { key: "system", title: "System & Security", desc: "Manage security settings and policies" },
-          { key: "notify", title: "Notifications & Email", desc: "Configure email and webhook settings" },
-        ].map((item) => (
+      {/* Cards — 1 col mobile → 3 col md+ */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 md:gap-6">
+        {cards.map((item) => (
           <button
             key={item.key}
             onClick={() => setActiveModal(item.key)}
-            className="bg-white border border-gray-200 rounded-xl p-5 text-left
-                       shadow-sm hover:shadow-md transition"
+            className="bg-white border border-gray-200 rounded-xl p-5 text-left shadow-sm hover:shadow-md hover:border-primary-300 transition group"
           >
-            <div className="text-base font-semibold text-gray-900">
-              {item.title}
+            <div className="flex items-center gap-3 mb-2">
+              <span className="text-2xl shrink-0">{CARD_ICONS[item.key]}</span>
+              <div className="text-sm md:text-base font-semibold text-gray-900 group-hover:text-primary-700 transition">
+                {item.title}
+              </div>
             </div>
-            <div className="text-sm text-gray-500 mt-1">
-              {item.desc}
-            </div>
+            <div className="text-sm text-gray-500">{item.desc}</div>
           </button>
         ))}
       </div>
 
+      {/* Modal */}
       {activeModal && (
         <SettingsModal
           isOpen

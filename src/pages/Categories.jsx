@@ -200,16 +200,16 @@ export default function Categories() {
   };
 
   return (
-    <div className="p-4 space-y-4">
-      <div>
-        <div className="text-xl font-semibold">Type of Category</div>
-      </div>
+    <div className="p-4 md:p-6 space-y-4 md:space-y-6">
+    <div>
+      <div className="text-lg md:text-xl font-semibold">Type of Category</div>
+    </div>
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-        {cards.map((c) => (
-          <Card key={c.key} title={c.title} desc={c.desc} onOpen={() => openModal(c.key)} />
-        ))}
-      </div>
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {cards.map((c) => (
+        <Card key={c.key} title={c.title} desc={c.desc} onOpen={() => openModal(c.key)} />
+      ))}
+    </div>
 
       {/* Always Mounted Modal */}
       <Modal k={open} open={open !== null} />

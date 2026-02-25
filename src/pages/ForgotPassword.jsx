@@ -18,7 +18,6 @@ export default function ForgotPassword() {
       return;
     }
 
-    // create OTP code
     const code = String(Math.floor(100000 + Math.random() * 900000));
 
     try {
@@ -27,72 +26,70 @@ export default function ForgotPassword() {
       sessionStorage.setItem('fp_opt_in', 'false');
     } catch {}
 
-    // redirect using react router
     navigate("/sendlink");
   };
 
   return (
-    <div className="min-h-screen bg-white grid place-items-center">
-      <div className="w-full max-w-md rounded-2xl border border-primary-200 bg-white shadow-card p-6">
+    <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-10 sm:py-16">
+      <div className="w-full max-w-sm sm:max-w-md rounded-2xl border border-primary-200 bg-white shadow-lg p-6 sm:p-8">
 
         {/* Header */}
-        <div className="grid place-items-center">
-          <div className="h-12 w-12 rounded-full bg-primary-50 grid place-items-center text-primary-600">
+        <div className="flex flex-col items-center text-center">
+          <div className="h-12 w-12 rounded-full bg-primary-50 flex items-center justify-center text-primary-600">
             <ShieldCheckIcon className="h-6 w-6" />
           </div>
-          <div className="mt-4 text-2xl font-semibold text-gray-900 text-center">
+          <h1 className="mt-4 text-xl sm:text-2xl font-semibold text-gray-900">
             Forgot Password
-          </div>
-          <div className="mt-1 text-sm text-gray-600 text-center">
+          </h1>
+          <p className="mt-1 text-sm text-gray-500">
             Enter your email to receive a reset link
-          </div>
+          </p>
         </div>
 
+        {/* Alerts */}
         {error && (
-          <div className="mt-3 bg-red-50 text-red-700 border border-red-200 rounded-lg p-3">
+          <div className="mt-4 bg-red-50 text-red-700 border border-red-200 rounded-lg p-3 text-sm">
             {error}
           </div>
         )}
-
         {status && (
-          <div className="mt-3 bg-primary-50 text-primary-700 border border-primary-200 rounded-lg p-3">
+          <div className="mt-4 bg-primary-50 text-primary-700 border border-primary-200 rounded-lg p-3 text-sm">
             {status}
           </div>
         )}
 
         {/* Email */}
         <label className="block mt-6">
-          <div className="text-sm text-gray-900">Email</div>
+          <div className="text-sm font-medium text-gray-700 mb-1">Email</div>
           <input
             type="email"
             placeholder="admin@los.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full h-11 rounded-xl border border-primary-200 px-3 focus:outline-none focus:ring-2 focus:ring-primary-300"
+            onKeyDown={(e) => e.key === 'Enter' && submit()}
+            className="w-full h-11 rounded-xl border border-primary-200 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 transition"
           />
         </label>
 
-        {/* Button */}
-        <div className="mt-6">
-          <button
-            className="h-11 w-full rounded-xl bg-primary-600 hover:bg-primary-700 transition text-white"
-            onClick={submit}
-          >
-            Send Reset Link
-          </button>
-        </div>
+        {/* Submit */}
+        <button
+          className="mt-5 h-11 w-full rounded-xl bg-primary-600 hover:bg-primary-700 active:scale-[0.98] transition-all text-white text-sm font-semibold"
+          onClick={submit}
+        >
+          Send Reset Link
+        </button>
 
-        {/* Back to Login */}
+        {/* Back */}
         <div className="mt-4 text-center text-sm">
           <button
             onClick={() => navigate("/login")}
-            className="text-primary-600"
+            className="text-primary-600 hover:text-primary-700 font-medium transition"
           >
-            Back to Login
+            ← Back to Login
           </button>
         </div>
 
       </div>
     </div>
-  )
+  );
 }
