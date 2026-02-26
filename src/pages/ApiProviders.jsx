@@ -554,26 +554,20 @@ export default function ApiProviders() {
   };
 
   return (
-    <div className="p-12 max-w-[1800px] mx-auto min-h-screen bg-slate-50 font-sans">
+    <div className="p-4 md:p-8 lg:p-12 max-w-[1800px] mx-auto min-h-screen bg-slate-50 font-sans">
       {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-6">
+      <div className="flex flex-wrap justify-between items-start gap-4 mb-8 md:mb-12">
         <div>
-          <h1 className="text-4xl font-black text-slate-900 tracking-tighter mb-2">
-            API Providers
-          </h1>
-          <p className="text-slate-500 text-lg font-medium">
-            Configure and manage third-party API integrations for your system
-          </p>
+          <h1 className="text-2xl md:text-4xl font-black text-slate-900 tracking-tighter mb-2">API Providers</h1>
+          <p className="text-slate-500 text-base md:text-lg font-medium">Configure and manage third-party API integrations for your system</p>
         </div>
       </div>
 
       {/* Search Bar */}
-      <div className="bg-white rounded-[2rem] shadow-xl border border-slate-200 overflow-hidden mb-8">
-        <div className="p-8 border-b border-slate-100 bg-white">
-          <div className="relative flex-1 max-w-lg">
-            <span className="absolute left-5 top-4 text-slate-400">
-              <Icons.Search />
-            </span>
+      <div className="bg-white rounded-[2rem] shadow-xl border border-slate-200 overflow-hidden mb-6 md:mb-8">
+        <div className="p-4 md:p-8 border-b border-slate-100 bg-white">
+          <div className="relative w-full max-w-lg">
+            <span className="absolute left-5 top-4 text-slate-400"><Icons.Search /></span>
             <input
               className="w-full pl-14 pr-6 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all placeholder:text-slate-400"
               placeholder="Search API categories..."
@@ -585,98 +579,61 @@ export default function ApiProviders() {
       </div>
 
       {/* API Categories Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
         {filteredCategories.map((category) => {
           const activeProvider = category.providers.find(p => p.status === "active");
-          
           return (
-            <div
-              key={category.id}
-              className="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-xl transition-all duration-300 group"
-            >
+            <div key={category.id} className="bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden hover:shadow-xl transition-all duration-300 group">
               {/* Card Header */}
-              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 p-6 border-b border-slate-200">
-                <div className="flex items-start justify-between mb-3">
-                  <div className="w-12 h-12 rounded-xl bg-white shadow-md flex items-center justify-center text-blue-600 group-hover:scale-110 transition-transform">
+              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 p-5 md:p-6 border-b border-slate-200">
+                <div className="flex items-start justify-between mb-3 gap-2">
+                  <div className="w-12 h-12 rounded-xl bg-white shadow-md flex items-center justify-center text-blue-600 group-hover:scale-110 transition-transform shrink-0">
                     <Icons.Cloud />
                   </div>
                   {activeProvider && (
-                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide bg-emerald-100 text-emerald-700 border border-emerald-200">
-                      <Icons.Check />
-                      Active
+                    <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wide bg-emerald-100 text-emerald-700 border border-emerald-200 whitespace-nowrap">
+                      <Icons.Check /> Active
                     </span>
                   )}
                 </div>
-                <h3 className="text-xl font-extrabold text-slate-900 mb-2">
-                  {category.name}
-                </h3>
-                <p className="text-sm text-slate-600 font-medium">
-                  {category.description}
-                </p>
+                <h3 className="text-lg md:text-xl font-extrabold text-slate-900 mb-2">{category.name}</h3>
+                <p className="text-sm text-slate-600 font-medium">{category.description}</p>
               </div>
 
               {/* Card Body */}
-              <div className="p-6 space-y-4">
-                {/* Active Provider Details */}
+              <div className="p-5 md:p-6 space-y-4">
                 {activeProvider && (
                   <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-4 mb-4">
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-bold text-emerald-900 uppercase tracking-wider">
-                        Currently Active
-                      </span>
+                    <div className="flex items-center justify-between mb-2 gap-2">
+                      <span className="text-xs font-bold text-emerald-900 uppercase tracking-wider">Currently Active</span>
                       <Icons.Lightning />
                     </div>
-                    <div className="text-sm font-bold text-emerald-800 mb-1">
-                      {activeProvider.name}
-                    </div>
-                    <div className="text-xs text-emerald-600 font-medium">
-                      {activeProvider.baseUrl}
-                    </div>
-                    <div className="text-xs text-emerald-600 font-medium mt-1">
-                      Auth: {activeProvider.authType}
-                    </div>
+                    <div className="text-sm font-bold text-emerald-800 mb-1">{activeProvider.name}</div>
+                    <div className="text-xs text-emerald-600 font-medium break-all">{activeProvider.baseUrl}</div>
+                    <div className="text-xs text-emerald-600 font-medium mt-1">Auth: {activeProvider.authType}</div>
                   </div>
                 )}
 
-                {/* Provider List */}
                 <div className="space-y-2">
                   <FormLabel>Available Providers ({category.providers.length})</FormLabel>
                   <div className="space-y-2 max-h-96 overflow-y-auto">
                     {category.providers.map((provider) => (
                       <div
                         key={provider.id}
-                        className={`flex items-center justify-between p-3 rounded-lg border transition-all ${
-                          provider.status === "active"
-                            ? "bg-emerald-50 border-emerald-200"
-                            : "bg-slate-50 border-slate-200 hover:border-blue-300"
+                        className={`flex items-center justify-between gap-2 p-3 rounded-lg border transition-all ${
+                          provider.status === "active" ? "bg-emerald-50 border-emerald-200" : "bg-slate-50 border-slate-200 hover:border-blue-300"
                         }`}
                       >
-                        <div className="flex-1">
-                          <div className="text-sm font-bold text-slate-800">
-                            {provider.name}
-                          </div>
-                          <div className="text-xs text-slate-500 mt-0.5">
-                            {provider.authType}
-                          </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-sm font-bold text-slate-800 truncate">{provider.name}</div>
+                          <div className="text-xs text-slate-500 mt-0.5">{provider.authType}</div>
                         </div>
                         {provider.status === "active" ? (
-                          <Button
-                            variant="danger"
-                            onClick={() => handleDeactivateProvider(category.id, provider.id)}
-                            disabled={loading}
-                            className="!px-3 !py-2 !text-[10px]"
-                            icon={<Icons.XMark />}
-                          >
+                          <Button variant="danger" onClick={() => handleDeactivateProvider(category.id, provider.id)} disabled={loading} className="!px-3 !py-2 !text-[10px] shrink-0" icon={<Icons.XMark />}>
                             Deactivate
                           </Button>
                         ) : (
-                          <Button
-                            variant="success"
-                            onClick={() => handleActivateProvider(category.id, provider.id)}
-                            disabled={loading}
-                            className="!px-3 !py-2 !text-[10px]"
-                            icon={<Icons.Check />}
-                          >
+                          <Button variant="success" onClick={() => handleActivateProvider(category.id, provider.id)} disabled={loading} className="!px-3 !py-2 !text-[10px] shrink-0" icon={<Icons.Check />}>
                             Activate
                           </Button>
                         )}
@@ -690,16 +647,11 @@ export default function ApiProviders() {
         })}
       </div>
 
-      {/* No Results */}
       {filteredCategories.length === 0 && (
         <div className="bg-white rounded-2xl shadow-lg border border-slate-200 p-12 text-center">
-          <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <Icons.Search />
-          </div>
+          <div className="w-16 h-16 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4"><Icons.Search /></div>
           <h3 className="text-lg font-bold text-slate-800 mb-2">No APIs Found</h3>
-          <p className="text-slate-500">
-            Try adjusting your search criteria
-          </p>
+          <p className="text-slate-500">Try adjusting your search criteria</p>
         </div>
       )}
     </div>

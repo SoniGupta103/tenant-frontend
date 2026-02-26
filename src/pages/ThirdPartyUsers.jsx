@@ -1,5 +1,4 @@
 import thirdPartyService from "../services/thirdPartyUsersService";
-
 import { locationAPI } from "../services/locationService";
 import { useEffect, useMemo, useState } from "react";
 
@@ -7,7 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 const Icons = {
   Plus: () => <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2.5} stroke="currentColor" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" /></svg>,
   Search: () => <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" /></svg>,
-  Building: () => <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18M13.5-18v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" /></svg>,
+  Building: () => <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M3.75 21h16.5M4.5 3h15M5.25 3v18M13.5 3v18M9 6.75h1.5m-1.5 3h1.5m-1.5 3h1.5m3-6H15m-1.5 3H15m-1.5 3H15M9 21v-3.375c0-.621.504-1.125 1.125-1.125h3.75c.621 0 1.125.504 1.125 1.125V21" /></svg>,
   User: () => <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" /></svg>,
   Phone: () => <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M2.25 6.75c0 8.284 6.716 15 15 15h2.25a2.25 2.25 0 002.25-2.25v-1.372c0-.516-.351-.966-.852-1.091l-4.423-1.106c-.44-.11-.902.055-1.173.417l-.97 1.293c-.282.376-.769.542-1.21.38a12.035 12.035 0 01-7.143-7.143c-.162-.441.004-.928.38-1.21l1.293-.97c.363-.271.527-.734.417-1.173L6.963 3.102a1.125 1.125 0 00-1.091-.852H4.5A2.25 2.25 0 002.25 4.5v2.25z" /></svg>,
   Mail: () => <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5"><path strokeLinecap="round" strokeLinejoin="round" d="M21.75 6.75v10.5a2.25 2.25 0 01-2.25 2.25h-15a2.25 2.25 0 01-2.25-2.25V6.75m19.5 0A2.25 2.25 0 0019.5 4.5h-15a2.25 2.25 0 00-2.25 2.25m19.5 0v.243a2.25 2.25 0 01-1.07 1.916l-7.5 4.615a2.25 2.25 0 01-2.36 0L3.32 8.91a2.25 2.25 0 01-1.07-1.916V6.75" /></svg>,
@@ -35,7 +34,7 @@ const InputBox = ({ type = "text", placeholder, value, onChange, icon, className
   <div className={`relative flex items-center group ${className}`}>
     {icon && (
       <div className="absolute left-0 pl-4 flex items-center pointer-events-none z-10">
-        <span className="text-slate-400 group-focus-within:text-blue-500 transition-colors duration-200">{icon}</span>
+        <span className="text-slate-400 group-focus-within:text-blue-500 transition-colors duration-200 shrink-0">{icon}</span>
       </div>
     )}
     <input
@@ -54,7 +53,7 @@ const SelectBox = ({ options, value, onChange, placeholder, icon, ...props }) =>
   <div className="relative flex items-center group">
     {icon && (
       <div className="absolute left-0 pl-4 flex items-center pointer-events-none z-10">
-        <span className="text-slate-400 group-focus-within:text-blue-500 transition-colors duration-200">{icon}</span>
+        <span className="text-slate-400 group-focus-within:text-blue-500 transition-colors duration-200 shrink-0">{icon}</span>
       </div>
     )}
     <select
@@ -102,11 +101,24 @@ const Button = ({ children, variant = "primary", onClick, disabled, className, i
     ghost: "bg-transparent text-slate-500 hover:text-slate-800 hover:bg-slate-100",
   };
   return (
-    <button onClick={onClick} disabled={disabled} className={`inline-flex items-center justify-center gap-2 rounded-xl font-bold uppercase tracking-widest transition-all duration-200 transform active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed px-6 py-3 text-xs ${variants[variant]} ${className}`}>
+    <button
+      onClick={onClick}
+      disabled={disabled}
+      className={`inline-flex items-center justify-center gap-2 rounded-xl font-bold uppercase tracking-widest transition-all duration-200 transform active:scale-95 disabled:opacity-60 disabled:cursor-not-allowed px-4 md:px-6 py-2.5 md:py-3 text-xs whitespace-nowrap shrink-0 ${variants[variant]} ${className}`}
+    >
       {icon} {children}
     </button>
   );
 };
+
+// ── Shared modal section header ──
+const SectionDivider = ({ title }) => (
+  <div className="col-span-full">
+    <h4 className="text-xs font-bold text-blue-900 uppercase tracking-widest border-b border-blue-100 pb-2 mb-2">
+      {title}
+    </h4>
+  </div>
+);
 
 // =============================================================================
 // SECTION 3: MAIN PAGE
@@ -114,56 +126,35 @@ const Button = ({ children, variant = "primary", onClick, disabled, className, i
 
 export default function ThirdPartyUsers() {
   const [items, setItems] = useState([]);
-
-  // const [states, setStates] = useState([]);
-  // const [countries, setCountries] = useState([]);
-  // const [cities, setCities] = useState([]);
-
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState(null);
   const [deleting, setDeleting] = useState(null);
-
   const [validationError, setValidationError] = useState("");
   const [search, setSearch] = useState("");
 
-  // State Keys renamed to match Model expectations via toSnakeCase
-  // addressLine1 -> address_line1, panNumber -> pan_number, isActive -> is_active
   const initialForm = {
-    firstName: '',
-    lastName: '',
-    email: '',
-    mobileNumber: '',
-    organizationName: '',
-    thirdPartyType: '',
-    panNumber: '', 
-    addressLine1: '',
-    addressLine2: '',
-    country: '',
-    state: '',
-    city: '',
-    pincode: '',
-    password: '',
-    confirmPassword: '',
-    isVerified: false,
-    isActive: true, // Boolean to match Model is_active
+    firstName: '', lastName: '', email: '', mobileNumber: '',
+    organizationName: '', thirdPartyType: '', panNumber: '',
+    addressLine1: '', addressLine2: '', country: '', state: '', city: '',
+    pincode: '', password: '', confirmPassword: '', isVerified: false, isActive: true,
   };
 
   const [form, setForm] = useState(initialForm);
 
-  // useEffect(() => {
-  //   const loadInitialData = async () => {
-  //     try {
-  //       // const [countryData] = await Promise.all([locationAPI.getCountries()]);
-  //       const userData = await getPartners();
-  //       setItems(Array.isArray(userData) ? userData : []);
-  //       // setCountries(Array.isArray(countryData) ? countryData : []);
-  //     } catch (err) {
-  //       console.error("Load error:", err);
-  //       setValidationError("Failed to load data from server.");
-  //     }
-  //   };
-  //   loadInitialData();
-  // }, []);
+  const [countries] = useState([
+    { name: 'India', value: 'India' },
+    { name: 'USA', value: 'USA' }
+  ]);
+  const [states] = useState([
+    { name: 'Delhi', value: 'Delhi' },
+    { name: 'Maharashtra', value: 'Maharashtra' },
+    { name: 'Karnataka', value: 'Karnataka' }
+  ]);
+  const [cities] = useState([
+    { name: 'Mumbai', value: 'Mumbai' },
+    { name: 'Delhi', value: 'Delhi' },
+    { name: 'Bangalore', value: 'Bangalore' }
+  ]);
 
   useEffect(() => {
     const loadInitialData = async () => {
@@ -175,67 +166,14 @@ export default function ThirdPartyUsers() {
         setValidationError("Failed to load data from server.");
       }
     };
-
     loadInitialData();
   }, []);
-
-
-  
-
-  // Location Dropdown Logic
-  // useEffect(() => {
-  //   const country = editing ? editing.country : form.country;
-  //   if (country) {
-  //     locationAPI.getStates(country).then(data => {
-  //       setStates(data);
-  //       if (!editing) {
-  //         setForm(prev => ({ ...prev, state: '', city: '' }));
-  //         setCities([]);
-  //       }
-  //     });
-  //   } else {
-  //     setStates([]);
-  //   }
-  // }, [form.country, editing?.country]);
-
-  // useEffect(() => {
-  //   const state = editing ? editing.state : form.state;
-  //   if (state) {
-  //     locationAPI.getCities(state).then(data => {
-  //       setCities(data);
-  //       if (!editing) {
-  //         setForm(prev => ({ ...prev, city: '' }));
-  //       }
-  //     });
-  //   } else {
-  //     setCities([]);
-  //   }
-  // }, [form.state, editing?.state]);
-
-  const [countries] = useState([
-  { name: 'India', value: 'India' },
-  { name: 'USA', value: 'USA' }
-]);
-
-const [states] = useState([
-  { name: 'Delhi', value: 'Delhi' },
-  { name: 'Maharashtra', value: 'Maharashtra' },
-  { name: 'Karnataka', value: 'Karnataka' }
-]);
-
-const [cities] = useState([
-  { name: 'Mumbai', value: 'Mumbai' },
-  { name: 'Delhi', value: 'Delhi' },
-  { name: 'Bangalore', value: 'Bangalore' }
-]);
 
   const validate = (data) => {
     if (!data.firstName.trim()) return "First Name is required";
     if (!data.email.trim()) return "Email is required";
     if (!data.organizationName.trim()) return "Organization Name is required";
     if (!data.thirdPartyType) return "User Type is required";
-    
-    // Password validation only for creation
     if (creating) {
       if (!data.password) return "Password is required";
       if (data.password !== data.confirmPassword) return "Passwords do not match";
@@ -243,110 +181,33 @@ const [cities] = useState([
     return null;
   };
 
-  // const handleSave = async () => {
-  //   const error = validate(form);
-  //   if (error) {
-  //     setValidationError(error);
-  //     return;
-  //   }
-
-  //   try {
-  //     // We send the camelCase state directly. 
-  //     // service.js toSnakeCase will transform it to Django snake_case fields.
-  //     const payload = { ...form };
-      
-  //     // Remove UI-only fields
-  //     delete payload.confirmPassword;
-
-  //     const newUser = await createPartner(payload);
-  //     setItems(prev => [...prev, newUser]);
-  //     setCreating(false);
-  //     setForm(initialForm);
-  //     setValidationError("");
-  //   } catch (err) {
-  //     console.error("Create Partner error:", err);
-  //     const message = err.data ? Object.values(err.data).flat().join(" ") : err.message || "Failed to create third party user.";
-  //     setValidationError(message);
-  //   }
-  // };
-
   const handleSave = async () => {
     const error = validate(form);
-    if (error) {
-      setValidationError(error);
-      return;
-    }
-
+    if (error) { setValidationError(error); return; }
     try {
       const payload = { ...form };
       delete payload.confirmPassword;
-
       const res = await thirdPartyService.createPartner(payload);
-
       setItems(prev => [...prev, res.data]);
       setCreating(false);
       setForm(initialForm);
       setValidationError("");
     } catch (err) {
-      console.error(err);
-      setValidationError(
-        err.response?.data
-          ? Object.values(err.response.data).flat().join(" ")
-          : "Failed to create user"
-      );
+      setValidationError(err.response?.data ? Object.values(err.response.data).flat().join(" ") : "Failed to create user");
     }
   };
-
-
-  // const handleUpdate = async () => {
-  //   try {
-  //     // Send camelCase state. Service handles snake_case conversion.
-  //     // We do NOT send password in update (usually handled by separate endpoint or ignored)
-  //     const { password, confirmPassword, ...updatePayload } = editing;
-      
-  //     const updated = await updatePartner(editing.id, updatePayload);
-  //     setItems(items.map(u => u.id === editing.id ? updated : u));
-  //     setEditing(null);
-  //     setValidationError("");
-  //   } catch (e) {
-  //     console.error(e);
-  //     const message = e.data ? Object.values(e.data).flat().join(" ") : "Update failed.";
-  //     setValidationError(message);
-  //   }
-  // };
-
 
   const handleUpdate = async () => {
     try {
       const { password, confirmPassword, ...payload } = editing;
-
       const res = await thirdPartyService.updatePartner(editing.id, payload);
-
       setItems(items.map(u => (u.id === editing.id ? res.data : u)));
       setEditing(null);
       setValidationError("");
     } catch (err) {
-      console.error(err);
-      setValidationError(
-        err.response?.data
-          ? Object.values(err.response.data).flat().join(" ")
-          : "Update failed"
-      );
+      setValidationError(err.response?.data ? Object.values(err.response.data).flat().join(" ") : "Update failed");
     }
   };
-
-
-  // const handleDelete = async () => {
-  //   try {
-  //     await deletePartner(deleting.id);
-  //     setItems(items.filter(u => u.id !== deleting.id));
-  //     setDeleting(null);
-  //   } catch (e) {
-  //     alert("Delete failed on server.");
-  //     setDeleting(null);
-  //   }
-  // };
-
 
   const handleDelete = async () => {
     try {
@@ -354,7 +215,6 @@ const [cities] = useState([
       setItems(items.filter(u => u.id !== deleting.id));
       setDeleting(null);
     } catch (err) {
-      console.error(err);
       setValidationError("Delete failed");
       setDeleting(null);
     }
@@ -370,297 +230,312 @@ const [cities] = useState([
     );
   }, [items, search]);
 
-  return (
-    <div className="p-12 max-w-[1800px] mx-auto min-h-screen bg-slate-50 font-sans">
-      {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-6">
-        <div>
-          <h1 className="text-4xl font-black text-slate-900 tracking-tighter mb-2">Third Party Users</h1>
-          <p className="text-slate-500 text-lg font-medium">Manage external partners like Valuers and Advisors.</p>
-        </div>
-        <Button onClick={() => { setCreating(true); setForm(initialForm); }} icon={<Icons.Plus />}>Add Third Party</Button>
+  // Shared form fields for create/edit modals
+  const renderFormFields = (data, setData) => (
+    <>
+      {/* Identity */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
+        <SectionDivider title="Identity & Role" />
+        <FormGroup label="First Name" required>
+          <InputBox value={data.firstName} onChange={e => setData({ ...data, firstName: e.target.value })} placeholder="First Name" icon={<Icons.User />} />
+        </FormGroup>
+        <FormGroup label="Last Name">
+          <InputBox value={data.lastName} onChange={e => setData({ ...data, lastName: e.target.value })} placeholder="Last Name" icon={<Icons.User />} />
+        </FormGroup>
+        <FormGroup label="Organization Name" required>
+          <InputBox value={data.organizationName} onChange={e => setData({ ...data, organizationName: e.target.value })} placeholder="Company Name" icon={<Icons.Building />} />
+        </FormGroup>
+        <FormGroup label="Third Party Type" required>
+          <SelectBox
+            options={[{ value: 'VALUER', label: 'Valuer' }, { value: 'ADVISOR', label: 'Advisor' }, { value: 'CONSULTANT', label: 'Consultant' }]}
+            value={data.thirdPartyType}
+            onChange={e => setData({ ...data, thirdPartyType: e.target.value })}
+            placeholder="Select Type"
+            icon={<Icons.Briefcase />}
+          />
+        </FormGroup>
+        <FormGroup label="PAN Number">
+          <InputBox value={data.panNumber} onChange={e => setData({ ...data, panNumber: e.target.value })} placeholder="PAN Card Number" icon={<Icons.Identification />} />
+        </FormGroup>
       </div>
 
-      {/* Search & Table */}
-      <div className="bg-white rounded-[2rem] shadow-xl border border-slate-200 overflow-hidden">
-        <div className="p-8 border-b border-slate-100 bg-white">
-          <div className="relative flex-1 max-w-lg">
-            <span className="absolute left-5 top-4 text-slate-400"><Icons.Search /></span>
+      {/* Contact */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
+        <SectionDivider title="Contact Details" />
+        <FormGroup label="Mobile No" required>
+          <InputBox value={data.mobileNumber} onChange={e => setData({ ...data, mobileNumber: e.target.value })} placeholder="+91 98765 43210" icon={<Icons.Phone />} />
+        </FormGroup>
+        <FormGroup label="Email" required>
+          <InputBox type="email" value={data.email} onChange={e => setData({ ...data, email: e.target.value })} placeholder="user@example.com" icon={<Icons.Mail />} />
+        </FormGroup>
+      </div>
+
+      {/* Address */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
+        <SectionDivider title="Location" />
+        <FormGroup label="Address Line 1"><InputBox value={data.addressLine1} onChange={e => setData({ ...data, addressLine1: e.target.value })} icon={<Icons.MapPin />} /></FormGroup>
+        <FormGroup label="Address Line 2"><InputBox value={data.addressLine2} onChange={e => setData({ ...data, addressLine2: e.target.value })} icon={<Icons.MapPin />} /></FormGroup>
+        <FormGroup label="Country">
+          <SelectBox options={countries} value={data.country} onChange={e => setData({ ...data, country: e.target.value })} placeholder="Select Country" />
+        </FormGroup>
+        <FormGroup label="State">
+          <SelectBox options={states} value={data.state} onChange={e => setData({ ...data, state: e.target.value })} placeholder="Select State" />
+        </FormGroup>
+        <FormGroup label="City">
+          <SelectBox options={cities} value={data.city} onChange={e => setData({ ...data, city: e.target.value })} placeholder="Select City" />
+        </FormGroup>
+        <FormGroup label="Pincode"><InputBox value={data.pincode} onChange={e => setData({ ...data, pincode: e.target.value })} placeholder="000000" /></FormGroup>
+      </div>
+    </>
+  );
+
+  return (
+    <div className="p-4 md:p-8 lg:p-12 max-w-[1800px] mx-auto min-h-screen bg-slate-50 font-sans">
+
+      {/* ── Header ── */}
+      <div className="flex flex-wrap justify-between items-start gap-4 mb-8 md:mb-12">
+        <div>
+          <h1 className="text-2xl md:text-3xl lg:text-4xl font-black text-slate-900 tracking-tighter mb-1 md:mb-2">
+            Third Party Users
+          </h1>
+          <p className="text-slate-500 text-sm md:text-lg font-medium">
+            Manage external partners like Valuers and Advisors.
+          </p>
+        </div>
+        <Button onClick={() => { setCreating(true); setForm(initialForm); }} icon={<Icons.Plus />}>
+          Add Third Party
+        </Button>
+      </div>
+
+      {/* ── Search & Table Card ── */}
+      <div className="bg-white rounded-2xl md:rounded-[2rem] shadow-xl border border-slate-200 overflow-hidden">
+
+        {/* Search bar */}
+        <div className="p-4 md:p-8 border-b border-slate-100 bg-white">
+          <div className="relative w-full max-w-lg">
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none shrink-0">
+              <Icons.Search />
+            </span>
             <input
-              className="w-full pl-14 pr-6 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all placeholder:text-slate-400"
+              className="w-full pl-12 pr-5 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all placeholder:text-slate-400"
               placeholder="Search by Name, Email or Organization..."
-              value={search} onChange={e => setSearch(e.target.value)}
+              value={search}
+              onChange={e => setSearch(e.target.value)}
             />
           </div>
         </div>
 
+        {/* Table */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left">
+          <table className="w-full text-left min-w-[700px]">
             <thead className="bg-slate-50/80 text-slate-500 font-extrabold uppercase tracking-widest text-[11px] border-b border-slate-200">
               <tr>
-                <th className="px-8 py-6">User Identity</th>
-                <th className="px-8 py-6">Organization & Role</th>
-                <th className="px-8 py-6">Contact Info</th>
-                <th className="px-8 py-6">Location</th>
-                <th className="px-8 py-6">Status</th>
-                <th className="px-8 py-6 text-right">Actions</th>
+                <th className="px-4 md:px-8 py-4 md:py-6 whitespace-nowrap">User Identity</th>
+                <th className="px-4 md:px-8 py-4 md:py-6 whitespace-nowrap">Organization & Role</th>
+                <th className="px-4 md:px-8 py-4 md:py-6 whitespace-nowrap">Contact Info</th>
+                <th className="px-4 md:px-8 py-4 md:py-6 whitespace-nowrap">Location</th>
+                <th className="px-4 md:px-8 py-4 md:py-6 whitespace-nowrap">Status</th>
+                <th className="px-4 md:px-8 py-4 md:py-6 text-right whitespace-nowrap">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {filteredItems.map((u) => (
                 <tr key={u.id} className="hover:bg-blue-50/30 transition-colors group">
-                  <td className="px-8 py-6">
-                    <div className="font-bold text-slate-800 text-base">{u.firstName} {u.lastName}</div>
-                    <div className="text-xs font-bold text-blue-600 mt-1 flex items-center gap-1">
-                      <Icons.User /> User ID: #{u.id?.toString().slice(0,8)}
+                  <td className="px-4 md:px-8 py-4 md:py-6">
+                    <div className="font-bold text-slate-800 text-sm md:text-base whitespace-nowrap">
+                      {u.firstName} {u.lastName}
+                    </div>
+                    <div className="text-xs font-bold text-blue-600 mt-1 flex items-center gap-1 whitespace-nowrap">
+                      <Icons.User /> #{u.id?.toString().slice(0, 8)}
                     </div>
                   </td>
-                  <td className="px-8 py-6">
-                    <div className="font-bold text-slate-700">{u.organizationName}</div>
-                    <span className="inline-block mt-1 text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-slate-100 text-slate-500 border border-slate-200">
+                  <td className="px-4 md:px-8 py-4 md:py-6">
+                    <div className="font-bold text-slate-700 text-sm whitespace-nowrap">{u.organizationName}</div>
+                    <span className="inline-block mt-1 text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-slate-100 text-slate-500 border border-slate-200 whitespace-nowrap">
                       {u.thirdPartyType}
                     </span>
                   </td>
-                  <td className="px-8 py-6">
-                    <div className="flex flex-col gap-1">
-                      <div className="flex items-center gap-2 text-xs font-bold text-slate-600"><span className="text-slate-400"><Icons.Mail /></span> {u.email}</div>
-                      <div className="flex items-center gap-2 text-xs font-medium text-slate-500"><span className="text-slate-400"><Icons.Phone /></span> {u.mobileNumber}</div>
+                  <td className="px-4 md:px-8 py-4 md:py-6">
+                    <div className="flex flex-col gap-1 min-w-0">
+                      <div className="flex items-center gap-1.5 text-xs font-bold text-slate-600">
+                        <span className="text-slate-400 shrink-0"><Icons.Mail /></span>
+                        <span className="truncate max-w-[160px]">{u.email}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                        <span className="text-slate-400 shrink-0"><Icons.Phone /></span>
+                        <span className="whitespace-nowrap">{u.mobileNumber}</span>
+                      </div>
                     </div>
                   </td>
-                  <td className="px-8 py-6">
-                    <div className="text-sm font-bold text-slate-600">{u.city || "-"}</div>
+                  <td className="px-4 md:px-8 py-4 md:py-6 whitespace-nowrap">
+                    <div className="text-sm font-bold text-slate-600">{u.city || "–"}</div>
                     <div className="text-xs text-slate-400">{u.state}</div>
                   </td>
-                  <td className="px-8 py-6">
-                    <div className="flex flex-col gap-2 items-start">
-                      <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wide border ${u.isActive ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200'}`}>
+                  <td className="px-4 md:px-8 py-4 md:py-6">
+                    <div className="flex flex-col gap-1.5 items-start">
+                      <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wide border whitespace-nowrap ${u.isActive ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200'}`}>
                         {u.isActive ? 'Active' : 'Inactive'}
                       </span>
-                      {u.isVerified && <div className="flex items-center gap-1 text-[10px] font-bold text-blue-600"><Icons.ShieldCheck /> Verified</div>}
+                      {u.isVerified && (
+                        <div className="flex items-center gap-1 text-[10px] font-bold text-blue-600 whitespace-nowrap">
+                          <Icons.ShieldCheck /> Verified
+                        </div>
+                      )}
                     </div>
                   </td>
-                  <td className="px-8 py-6 text-right">
-                    <div className="flex justify-end gap-2 opacity-60 group-hover:opacity-100 transition-opacity">
-                      <button onClick={() => { setEditing(u); setValidationError(""); }}
-                        className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition"><Icons.Edit />
+                  <td className="px-4 md:px-8 py-4 md:py-6 text-right">
+                    <div className="flex justify-end gap-1.5 opacity-60 group-hover:opacity-100 transition-opacity">
+                      <button
+                        onClick={() => { setEditing(u); setValidationError(""); }}
+                        className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition"
+                      >
+                        <Icons.Edit />
                       </button>
-                      <button onClick={() => setDeleting(u)} className="p-2 text-rose-600 hover:bg-rose-50 rounded-lg transition"><Icons.Trash /></button>
+                      <button
+                        onClick={() => setDeleting(u)}
+                        className="p-2 text-rose-600 hover:bg-rose-50 rounded-lg transition"
+                      >
+                        <Icons.Trash />
+                      </button>
                     </div>
                   </td>
                 </tr>
               ))}
-              {!items.length && <tr><td colSpan={6} className="p-12 text-center text-slate-400 font-bold uppercase tracking-widest text-xs">No users found</td></tr>}
+              {!filteredItems.length && (
+                <tr>
+                  <td colSpan={6} className="p-8 md:p-12 text-center text-slate-400 font-bold uppercase tracking-widest text-xs">
+                    No users found
+                  </td>
+                </tr>
+              )}
             </tbody>
           </table>
         </div>
       </div>
 
-      {/* CREATE MODAL */}
+      {/* ── CREATE MODAL ── */}
       {creating && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white w-full max-w-4xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="bg-slate-50 px-8 py-6 border-b border-slate-200 flex justify-between items-center">
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center"><Icons.User /></div>
-                <div>
-                  <h2 className="text-xl font-extrabold text-slate-900">Add Third Party User</h2>
-                  <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">Create New Partner Account</p>
+          <div className="bg-white w-full max-w-4xl rounded-2xl md:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            {/* Modal header */}
+            <div className="bg-slate-50 px-5 md:px-8 py-4 md:py-6 border-b border-slate-200 flex justify-between items-center shrink-0">
+              <div className="flex items-center gap-3 md:gap-4 min-w-0">
+                <div className="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                  <Icons.User />
+                </div>
+                <div className="min-w-0">
+                  <h2 className="text-base md:text-xl font-extrabold text-slate-900 truncate">Add Third Party User</h2>
+                  <p className="text-xs text-slate-500 font-bold uppercase tracking-wider hidden sm:block">Create New Partner Account</p>
                 </div>
               </div>
-              <button onClick={() => setCreating(false)} className="text-slate-400 hover:text-rose-500 transition"><Icons.Close /></button>
+              <button onClick={() => setCreating(false)} className="text-slate-400 hover:text-rose-500 transition shrink-0 ml-3"><Icons.Close /></button>
             </div>
 
-            <div className="p-8 overflow-y-auto space-y-8">
-              {/* 1. Identity */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="col-span-2"><h4 className="text-xs font-bold text-blue-900 uppercase tracking-widest border-b border-blue-100 pb-2 mb-2">Identity & Role</h4></div>
+            {/* Modal body */}
+            <div className="p-5 md:p-8 overflow-y-auto space-y-6 md:space-y-8">
+              {renderFormFields(form, setForm)}
 
-                <FormGroup label="First Name" required>
-                  <InputBox value={form.firstName} onChange={e => setForm({ ...form, firstName: e.target.value })} placeholder="First Name" icon={<Icons.User />} />
-                </FormGroup>
-                <FormGroup label="Last Name">
-                  <InputBox value={form.lastName} onChange={e => setForm({ ...form, lastName: e.target.value })} placeholder="Last Name" icon={<Icons.User />} />
-                </FormGroup>
-
-                <FormGroup label="Organization Name" required>
-                  <InputBox value={form.organizationName} onChange={e => setForm({ ...form, organizationName: e.target.value })} placeholder="Company Name" icon={<Icons.Building />} />
-                </FormGroup>
-
-                <FormGroup label="Third Party Type" required>
-                  <SelectBox options={[
-                    { value: 'VALUER', label: 'Valuer' },
-                    { value: 'ADVISOR', label: 'Advisor' },
-                    { value: 'CONSULTANT', label: 'Consultant' }
-                  ]} value={form.thirdPartyType} onChange={e => setForm({ ...form, thirdPartyType: e.target.value })} placeholder="Select Type" icon={<Icons.Briefcase />} />
-                </FormGroup>
-
-                <FormGroup label="PAN Number">
-                  <InputBox value={form.panNumber} onChange={e => setForm({ ...form, panNumber: e.target.value })} placeholder="PAN Card Number" icon={<Icons.Identification />} />
-                </FormGroup>
-              </div>
-
-              {/* 2. Contact */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="col-span-2"><h4 className="text-xs font-bold text-blue-900 uppercase tracking-widest border-b border-blue-100 pb-2 mb-2">Contact Details</h4></div>
-                <FormGroup label="Mobile No" required>
-                  <InputBox value={form.mobileNumber} onChange={e => setForm({ ...form, mobileNumber: e.target.value })} placeholder="+91 98765 43210" icon={<Icons.Phone />} />
-                </FormGroup>
-                <FormGroup label="Email" required>
-                  <InputBox type="email" value={form.email} onChange={e => setForm({ ...form, email: e.target.value })} placeholder="user@example.com" icon={<Icons.Mail />} />
-                </FormGroup>
-              </div>
-
-              {/* 3. Address */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="col-span-2"><h4 className="text-xs font-bold text-blue-900 uppercase tracking-widest border-b border-blue-100 pb-2 mb-2">Location</h4></div>
-                <FormGroup label="Address Line 1"><InputBox value={form.addressLine1} onChange={e => setForm({ ...form, addressLine1: e.target.value })} icon={<Icons.MapPin />} /></FormGroup>
-                <FormGroup label="Address Line 2"><InputBox value={form.addressLine2} onChange={e => setForm({ ...form, addressLine2: e.target.value })} icon={<Icons.MapPin />} /></FormGroup>
-
-                <FormGroup label="Country">
-                  <SelectBox options={countries} value={form.country} onChange={e => setForm({ ...form, country: e.target.value })} placeholder="Select Country" />
-                </FormGroup>
-                <FormGroup label="State">
-                  <SelectBox options={states} value={form.state} onChange={e => setForm({ ...form, state: e.target.value })} placeholder="Select State" />
-                </FormGroup>
-                <FormGroup label="City">
-                  <SelectBox options={cities} value={form.city} onChange={e => setForm({ ...form, city: e.target.value })} placeholder="Select City" />
-                </FormGroup>
-                <FormGroup label="Pincode"><InputBox value={form.pincode} onChange={e => setForm({ ...form, pincode: e.target.value })} placeholder="000000" /></FormGroup>
-              </div>
-
-              {/* 4. Security */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="col-span-2"><h4 className="text-xs font-bold text-blue-900 uppercase tracking-widest border-b border-blue-100 pb-2 mb-2">Security & Access</h4></div>
+              {/* Security */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
+                <SectionDivider title="Security & Access" />
                 <FormGroup label="Password" required>
                   <InputBox type="password" value={form.password} onChange={e => setForm({ ...form, password: e.target.value })} icon={<Icons.Lock />} />
                 </FormGroup>
                 <FormGroup label="Confirm Password" required>
                   <InputBox type="password" value={form.confirmPassword} onChange={e => setForm({ ...form, confirmPassword: e.target.value })} icon={<Icons.Lock />} />
                 </FormGroup>
-
                 <FormGroup label="Status">
-                  <SelectBox 
-                    options={[{ value: true, label: 'Active' }, { value: false, label: 'Inactive' }]} 
-                    value={form.isActive} 
-                    onChange={e => setForm({ ...form, isActive: e.target.value === 'true' || e.target.value === true })} 
+                  <SelectBox
+                    options={[{ value: true, label: 'Active' }, { value: false, label: 'Inactive' }]}
+                    value={form.isActive}
+                    onChange={e => setForm({ ...form, isActive: e.target.value === 'true' || e.target.value === true })}
                   />
                 </FormGroup>
-                <div className="col-span-1 md:col-span-2 mt-4">
+                <div className="col-span-full mt-2">
                   <ToggleSwitch label="Verification Verified" checked={form.isVerified} onChange={() => setForm({ ...form, isVerified: !form.isVerified })} />
                 </div>
               </div>
+
+              {validationError && (
+                <div className="bg-rose-50 text-rose-600 px-4 py-2.5 rounded-xl text-xs font-bold border border-rose-200">
+                  {validationError}
+                </div>
+              )}
             </div>
 
-            <div className="p-6 bg-slate-50 border-t border-slate-200 flex justify-end gap-3">
+            {/* Modal footer */}
+            <div className="p-4 md:p-6 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-end gap-3 shrink-0">
               <Button variant="ghost" onClick={() => setCreating(false)}>Cancel</Button>
               <Button variant="primary" onClick={handleSave}>Create User</Button>
             </div>
-            {validationError && <div className="absolute bottom-20 right-8 bg-rose-50 text-rose-600 px-4 py-2 rounded-lg text-xs font-bold border border-rose-200 shadow-lg">{validationError}</div>}
           </div>
         </div>
       )}
 
-      {/* EDIT MODAL */}
+      {/* ── EDIT MODAL ── */}
       {editing && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white w-full max-w-4xl rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
-            <div className="bg-slate-50 px-8 py-6 border-b border-slate-200 flex justify-between items-center">
-              <div className="flex items-center gap-4">
-                <div className="w-10 h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center"><Icons.Edit /></div>
-                <div>
-                  <h2 className="text-xl font-extrabold text-slate-900">Edit User</h2>
-                  <p className="text-xs text-slate-500 font-bold uppercase tracking-wider">{editing.firstName} {editing.lastName}</p>
+          <div className="bg-white w-full max-w-4xl rounded-2xl md:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div className="bg-slate-50 px-5 md:px-8 py-4 md:py-6 border-b border-slate-200 flex justify-between items-center shrink-0">
+              <div className="flex items-center gap-3 md:gap-4 min-w-0">
+                <div className="w-9 h-9 md:w-10 md:h-10 rounded-xl bg-orange-100 text-orange-600 flex items-center justify-center shrink-0">
+                  <Icons.Edit />
+                </div>
+                <div className="min-w-0">
+                  <h2 className="text-base md:text-xl font-extrabold text-slate-900 truncate">Edit User</h2>
+                  <p className="text-xs text-slate-500 font-bold uppercase tracking-wider hidden sm:block truncate">
+                    {editing.firstName} {editing.lastName}
+                  </p>
                 </div>
               </div>
-              <button onClick={() => setEditing(false)} className="text-slate-400 hover:text-rose-500 transition"><Icons.Close /></button>
+              <button onClick={() => setEditing(null)} className="text-slate-400 hover:text-rose-500 transition shrink-0 ml-3"><Icons.Close /></button>
             </div>
 
-            <div className="p-8 overflow-y-auto space-y-8">
-              {/* 1. Identity */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <FormGroup label="First Name" required>
-                  <InputBox value={editing.firstName} onChange={e => setEditing({ ...editing, firstName: e.target.value })} icon={<Icons.User />} />
-                </FormGroup>
-                <FormGroup label="Last Name">
-                  <InputBox value={editing.lastName} onChange={e => setEditing({ ...editing, lastName: e.target.value })} icon={<Icons.User />} />
-                </FormGroup>
+            <div className="p-5 md:p-8 overflow-y-auto space-y-6 md:space-y-8">
+              {renderFormFields(editing, setEditing)}
 
-                <FormGroup label="Organization Name" required>
-                  <InputBox value={editing.organizationName} onChange={e => setEditing({ ...editing, organizationName: e.target.value })} icon={<Icons.Building />} />
-                </FormGroup>
-
-                <FormGroup label="Third Party Type" required>
-                  <SelectBox options={[
-                    { value: 'VALUER', label: 'Valuer' },
-                    { value: 'ADVISOR', label: 'Advisor' },
-                    { value: 'CONSULTANT', label: 'Consultant' }
-                  ]} value={editing.thirdPartyType} onChange={e => setEditing({ ...editing, thirdPartyType: e.target.value })} icon={<Icons.Briefcase />} />
-                </FormGroup>
-
-                <FormGroup label="PAN Number">
-                  <InputBox value={editing.panNumber} onChange={e => setEditing({ ...editing, panNumber: e.target.value })} icon={<Icons.Identification />} />
-                </FormGroup>
-              </div>
-
-              {/* 2. Contact */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <FormGroup label="Mobile No" required>
-                  <InputBox value={editing.mobileNumber} onChange={e => setEditing({ ...editing, mobileNumber: e.target.value })} icon={<Icons.Phone />} />
-                </FormGroup>
-                <FormGroup label="Email" required>
-                  <InputBox type="email" value={editing.email} onChange={e => setEditing({ ...editing, email: e.target.value })} icon={<Icons.Mail />} />
-                </FormGroup>
-              </div>
-
-              {/* 3. Address */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <FormGroup label="Address Line 1"><InputBox value={editing.addressLine1} onChange={e => setEditing({ ...editing, addressLine1: e.target.value })} icon={<Icons.MapPin />} /></FormGroup>
-                <FormGroup label="Address Line 2"><InputBox value={editing.addressLine2} onChange={e => setEditing({ ...editing, addressLine2: e.target.value })} icon={<Icons.MapPin />} /></FormGroup>
-
-                <FormGroup label="Country">
-                  <SelectBox options={countries} value={editing.country} onChange={e => setEditing({ ...editing, country: e.target.value })} />
-                </FormGroup>
-                <FormGroup label="State">
-                  <SelectBox options={states} value={editing.state} onChange={e => setEditing({ ...editing, state: e.target.value })} placeholder="Select State" />
-                </FormGroup>
-                <FormGroup label="City">
-                  <SelectBox options={cities} value={editing.city} onChange={e => setEditing({ ...editing, city: e.target.value })} placeholder="Select City" />
-                </FormGroup>
-                <FormGroup label="Pincode"><InputBox value={editing.pincode} onChange={e => setEditing({ ...editing, pincode: e.target.value })} placeholder="000000" /></FormGroup>
-              </div>
-
-              {/* 4. Status */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              {/* Status */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
+                <SectionDivider title="Status & Verification" />
                 <FormGroup label="Status">
-                   <SelectBox 
-                    options={[{ value: true, label: 'Active' }, { value: false, label: 'Inactive' }]} 
-                    value={editing.isActive} 
-                    onChange={e => setEditing({ ...editing, isActive: e.target.value === 'true' || e.target.value === true })} 
+                  <SelectBox
+                    options={[{ value: true, label: 'Active' }, { value: false, label: 'Inactive' }]}
+                    value={editing.isActive}
+                    onChange={e => setEditing({ ...editing, isActive: e.target.value === 'true' || e.target.value === true })}
                   />
                 </FormGroup>
-                <div className="col-span-1 md:col-span-2 mt-4">
+                <div className="col-span-full mt-2">
                   <ToggleSwitch label="Verification Verified" checked={editing.isVerified} onChange={() => setEditing({ ...editing, isVerified: !editing.isVerified })} />
                 </div>
               </div>
+
+              {validationError && (
+                <div className="bg-rose-50 text-rose-600 px-4 py-2.5 rounded-xl text-xs font-bold border border-rose-200">
+                  {validationError}
+                </div>
+              )}
             </div>
 
-            <div className="p-6 bg-slate-50 border-t border-slate-200 flex justify-end gap-3">
-              <Button variant="ghost" onClick={() => setEditing(false)}>Cancel</Button>
+            <div className="p-4 md:p-6 bg-slate-50 border-t border-slate-200 flex flex-wrap justify-end gap-3 shrink-0">
+              <Button variant="ghost" onClick={() => setEditing(null)}>Cancel</Button>
               <Button variant="primary" onClick={handleUpdate}>Save Changes</Button>
             </div>
-            {validationError && <div className="absolute bottom-20 right-8 bg-rose-50 text-rose-600 px-4 py-2 rounded-lg text-xs font-bold border border-rose-200 shadow-lg">{validationError}</div>}
           </div>
         </div>
       )}
 
-      {/* DELETE MODAL */}
+      {/* ── DELETE MODAL ── */}
       {deleting && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white rounded-2xl shadow-2xl p-8 max-w-md w-full text-center border border-slate-200">
-            <div className="w-16 h-16 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">⚠️</div>
-            <h3 className="text-xl font-extrabold text-slate-800">Confirm Deletion</h3>
-            <p className="text-slate-500 mt-2 mb-6 text-sm">Are you sure you want to delete <span className="font-bold text-slate-800">{deleting.firstName} {deleting.lastName}</span>? This action cannot be undone.</p>
-            <div className="flex justify-center gap-3">
+          <div className="bg-white rounded-2xl shadow-2xl p-6 md:p-8 w-full max-w-sm md:max-w-md text-center border border-slate-200">
+            <div className="w-14 h-14 md:w-16 md:h-16 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">⚠️</div>
+            <h3 className="text-lg md:text-xl font-extrabold text-slate-800">Confirm Deletion</h3>
+            <p className="text-slate-500 mt-2 mb-6 text-sm">
+              Are you sure you want to delete{" "}
+              <span className="font-bold text-slate-800">{deleting.firstName} {deleting.lastName}</span>?
+              This action cannot be undone.
+            </p>
+            <div className="flex flex-wrap justify-center gap-3">
               <Button variant="secondary" onClick={() => setDeleting(null)}>Cancel</Button>
               <Button variant="danger" onClick={handleDelete}>Delete User</Button>
             </div>

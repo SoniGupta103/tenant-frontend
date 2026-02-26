@@ -25,7 +25,7 @@ export default function SendLink() {
     setError(null)
     setStatus(null)
     if (!email) { setError('Enter your email to reset password'); return }
-    const code = String(Math.floor(100000 + Math.random()*900000))
+    const code = String(Math.floor(100000 + Math.random() * 900000))
     setOtpCode(code)
     try {
       sessionStorage.setItem('fp_email', email)
@@ -46,48 +46,102 @@ export default function SendLink() {
   }
 
   return (
-    <div className="min-h-screen bg-white grid place-items-center">
-      <div className="w-full max-w-md rounded-2xl border border-primary-200 bg-white shadow-card p-6">
-        <div className="grid place-items-center">
-          <div className="h-12 w-12 rounded-full bg-primary-50 grid place-items-center text-primary-600">
+    // Added px-4 py-8 so the card never touches screen edges on mobile
+    <div className="min-h-screen bg-white grid place-items-center px-4 py-8">
+
+      {/* Card: full-width on mobile, capped at max-w-md on larger screens */}
+      <div className="w-full max-w-md rounded-2xl border border-primary-200 bg-white shadow-card p-5 sm:p-8">
+
+        {/* Header */}
+        <div className="flex flex-col items-center text-center">
+          <div className="h-12 w-12 rounded-full bg-primary-50 grid place-items-center text-primary-600 shrink-0">
             <ShieldCheckIcon className="h-6 w-6" />
           </div>
-          <div className="mt-4 text-2xl font-semibold text-gray-900 text-center">Forgot Password</div>
-          <div className="mt-1 text-sm text-gray-600 text-center">Enter your email to receive a password reset link</div>
+          {/* Scales from text-xl on mobile to text-2xl on sm+ */}
+          <div className="mt-4 text-xl sm:text-2xl font-semibold text-gray-900">Forgot Password</div>
+          <div className="mt-1 text-sm text-gray-600">Enter your email to receive a password reset link</div>
         </div>
 
-        {error && <div className="mt-3 bg-red-50 text-red-700 border border-red-200 rounded-lg p-3">{error}</div>}
-        {status && <div className="mt-3 bg-primary-50 text-primary-700 border border-primary-200 rounded-lg p-3">{status}</div>}
+        {/* Alerts */}
+        {error && (
+          <div className="mt-4 bg-red-50 text-red-700 border border-red-200 rounded-lg p-3 text-sm">
+            {error}
+          </div>
+        )}
+        {status && (
+          // break-words prevents long OTP demo strings from overflowing on narrow screens
+          <div className="mt-4 bg-primary-50 text-primary-700 border border-primary-200 rounded-lg p-3 text-sm break-words">
+            {status}
+          </div>
+        )}
 
+        {/* Email */}
         <label className="block mt-6">
-          <div className="text-sm text-gray-900">Email Address</div>
-          <div className="mt-1 relative">
+          <div className="text-sm font-medium text-gray-900 mb-1">Email Address</div>
+          <div className="relative">
             <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
               <EnvelopeIcon className="h-5 w-5" />
             </span>
-            <input type="email" placeholder="admin@los.com" value={email} onChange={(e)=>setEmail(e.target.value)} className="w-full h-11 rounded-xl border border-primary-200 pl-10 pr-3 focus:outline-none focus:ring-2 focus:ring-primary-300" />
+            <input
+              type="email"
+              placeholder="admin@los.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full h-11 rounded-xl border border-primary-200 pl-10 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
+            />
           </div>
         </label>
 
-        <label className="mt-3 flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={optIn} onChange={(e)=>setOptIn(e.target.checked)} />
+        {/* Opt-in */}
+        <label className="mt-3 flex items-center gap-2 text-sm text-gray-700 cursor-pointer select-none">
+          <input
+            type="checkbox"
+            className="w-4 h-4 accent-primary-600 shrink-0"
+            checked={optIn}
+            onChange={(e) => setOptIn(e.target.checked)}
+          />
           <span>Opt-in to product updates and emails</span>
         </label>
 
-        <div className="mt-4">
+        {/* OTP */}
+        <div className="mt-5">
           <label className="block">
-            <div className="text-sm text-gray-900">Enter OTP</div>
-            <input type="text" inputMode="numeric" pattern="[0-9]*" maxLength={6} placeholder="Enter the 6-digit code" value={otpInput} onChange={(e)=>setOtpInput(e.target.value.replace(/\D/g,''))} className="mt-1 w-full h-11 rounded-xl border border-primary-200 px-3 focus:outline-none focus:ring-2 focus:ring-primary-300" />
+            <div className="text-sm font-medium text-gray-900 mb-1">Enter OTP</div>
+            <input
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              maxLength={6}
+              placeholder="Enter the 6-digit code"
+              value={otpInput}
+              onChange={(e) => setOtpInput(e.target.value.replace(/\D/g, ''))}
+              className="w-full h-11 rounded-xl border border-primary-200 px-3 text-sm tracking-widest focus:outline-none focus:ring-2 focus:ring-primary-300"
+            />
           </label>
-          <div className="mt-3">
-            <button className="h-11 w-full rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition" onClick={verify}>Verify OTP</button>
-          </div>
+          <button
+            className="mt-3 h-11 w-full rounded-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-sm font-medium shadow-sm transition"
+            onClick={verify}
+          >
+            Verify OTP
+          </button>
         </div>
 
-        <div className="mt-4 flex items-center justify-between">
-          <button className="h-11 px-4 rounded-full bg-blue-600 hover:bg-blue-700 text-white shadow-sm transition" onClick={submit}>Send reset link</button>
-          <button onClick={()=>window.dispatchEvent(new CustomEvent('navigate', { detail: 'login' }))} className="text-primary-600 text-sm">Back to sign in</button>
+        {/* Bottom row: wraps gracefully on very narrow screens */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <button
+            className="h-11 px-6 rounded-full bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-sm font-medium shadow-sm transition whitespace-nowrap"
+            onClick={submit}
+          >
+            Send reset link
+          </button>
+          <button
+            onClick={() => window.dispatchEvent(new CustomEvent('navigate', { detail: 'login' }))}
+            className="text-primary-600 hover:text-primary-700 text-sm font-medium transition whitespace-nowrap"
+          >
+            ← Back to sign in
+          </button>
         </div>
+
       </div>
     </div>
   )

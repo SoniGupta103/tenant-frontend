@@ -260,95 +260,94 @@ const [cities] = useState([
   }, [partners, search]);
 
   return (
-    <div className="p-12 max-w-[1800px] mx-auto min-h-screen bg-slate-50 font-sans">
+    <div className="p-4 md:p-8 lg:p-12 max-w-[1800px] mx-auto min-h-screen bg-slate-50 font-sans">
 
-      {/* Header */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-6">
-        <div>
-          <h1 className="text-4xl font-black text-slate-900 tracking-tighter mb-2">Channel Partners</h1>
-          <p className="text-slate-500 text-lg font-medium">Onboard and manage external sales partners (DSA / Agents).</p>
+    {/* Header */}
+    <div className="flex flex-wrap justify-between items-start md:items-center mb-8 md:mb-12 gap-4">
+      <div>
+        <h1 className="text-2xl md:text-4xl font-black text-slate-900 tracking-tighter mb-2">Channel Partners</h1>
+        <p className="text-slate-500 text-base md:text-lg font-medium">Onboard and manage external sales partners (DSA / Agents).</p>
+      </div>
+      <Button onClick={() => { setCreating(true); setForm(initialForm); }} icon={<Icons.Plus />}>Add Partner</Button>
+    </div>
+
+    {/* Search & Table */}
+    <div className="bg-white rounded-[2rem] shadow-xl border border-slate-200 overflow-hidden">
+      <div className="p-4 md:p-8 border-b border-slate-100 bg-white">
+        <div className="relative w-full max-w-lg">
+          <span className="absolute left-5 top-4 text-slate-400"><Icons.Search /></span>
+          <input
+            className="w-full pl-14 pr-6 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all placeholder:text-slate-400"
+            placeholder="Search partners..."
+            value={search} onChange={e => setSearch(e.target.value)}
+          />
         </div>
-        <Button onClick={() => { setCreating(true); setForm(initialForm); }} icon={<Icons.Plus />}>Add Partner</Button>
       </div>
 
-      {/* Search & Table */}
-      <div className="bg-white rounded-[2rem] shadow-xl border border-slate-200 overflow-hidden">
-        <div className="p-8 border-b border-slate-100 bg-white">
-          <div className="relative flex-1 max-w-lg">
-            <span className="absolute left-5 top-4 text-slate-400"><Icons.Search /></span>
-            <input
-              className="w-full pl-14 pr-6 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold focus:bg-white focus:ring-4 focus:ring-blue-500/10 focus:border-blue-500 outline-none transition-all placeholder:text-slate-400"
-              placeholder="Search partners..."
-              value={search} onChange={e => setSearch(e.target.value)}
-            />
-          </div>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left">
-            <thead className="bg-slate-50/80 text-slate-500 font-extrabold uppercase tracking-widest text-[11px] border-b border-slate-200">
-              <tr>
-                <th className="px-8 py-6">Partner Identity</th>
-                <th className="px-8 py-6">Company & Type</th>
-                <th className="px-8 py-6">Contact Info</th>
-                <th className="px-8 py-6">Location</th>
-                <th className="px-8 py-6">Status</th>
-                <th className="px-8 py-6 text-right">Actions</th>
+      <div className="overflow-x-auto">
+        <table className="w-full text-left min-w-[700px]">
+          <thead className="bg-slate-50/80 text-slate-500 font-extrabold uppercase tracking-widest text-[11px] border-b border-slate-200">
+            <tr>
+              <th className="px-4 md:px-8 py-6">Partner Identity</th>
+              <th className="px-4 md:px-8 py-6">Company & Type</th>
+              <th className="px-4 md:px-8 py-6">Contact Info</th>
+              <th className="px-4 md:px-8 py-6">Location</th>
+              <th className="px-4 md:px-8 py-6">Status</th>
+              <th className="px-4 md:px-8 py-6 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {filteredPartners.map((p) => (
+              <tr key={p.id} className="hover:bg-blue-50/30 transition-colors group">
+                <td className="px-4 md:px-8 py-6">
+                  <div className="font-bold text-slate-800 text-base">{p.firstName} {p.lastName}</div>
+                  <div className="text-xs font-bold text-blue-600 mt-1 flex items-center gap-1">
+                    <Icons.User /> ID: #{p.id}
+                  </div>
+                </td>
+                <td className="px-4 md:px-8 py-6">
+                  <div className="font-bold text-slate-700">{p.companyName}</div>
+                  <div className="flex flex-wrap gap-2 mt-1">
+                    <span className="inline-block text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-slate-100 text-slate-500 border border-slate-200">{p.partnerType}</span>
+                    <span className="inline-block text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-slate-100 text-slate-500 border border-slate-200">{p.role_type}</span>
+                  </div>
+                </td>
+                <td className="px-4 md:px-8 py-6">
+                  <div className="flex flex-col gap-1">
+                    <div className="flex items-center gap-2 text-xs font-bold text-slate-600 min-w-0">
+                      <span className="text-slate-400 shrink-0"><Icons.Mail /></span>
+                      <span className="truncate">{p.email}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-xs font-medium text-slate-500">
+                      <span className="text-slate-400 shrink-0"><Icons.Phone /></span> {p.mobileNumber}
+                    </div>
+                  </div>
+                </td>
+                <td className="px-4 md:px-8 py-6">
+                  <div className="text-sm font-bold text-slate-600">{p.city || "-"}</div>
+                  <div className="text-xs text-slate-400">{p.state}</div>
+                </td>
+                <td className="px-4 md:px-8 py-6">
+                  <div className="flex flex-col gap-2 items-start">
+                    <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wide border whitespace-nowrap ${p.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200'}`}>
+                      {p.status}
+                    </span>
+                    {p.isVerified && <div className="flex items-center gap-1 text-[10px] font-bold text-blue-600"><Icons.ShieldCheck /> Verified</div>}
+                  </div>
+                </td>
+                <td className="px-4 md:px-8 py-6 text-right">
+                  <div className="flex justify-end gap-2 opacity-60 group-hover:opacity-100 transition-opacity">
+                    <button onClick={() => { setEditing(p); setValidationError(""); }} className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition"><Icons.Edit /></button>
+                    <button onClick={() => setDeleting(p)} className="p-2 text-rose-600 hover:bg-rose-50 rounded-lg transition"><Icons.Trash /></button>
+                  </div>
+                </td>
               </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-100">
-              {filteredPartners.map((p) => (
-                <tr key={p.id} className="hover:bg-blue-50/30 transition-colors group">
-                  <td className="px-8 py-6">
-                    <div className="font-bold text-slate-800 text-base">{p.firstName} {p.lastName}</div>
-                    <div className="text-xs font-bold text-blue-600 mt-1 flex items-center gap-1">
-                      <Icons.User /> ID: #{p.id}
-                    </div>
-                  </td>
-                  <td className="px-8 py-6">
-                    <div className="font-bold text-slate-700">{p.companyName}</div>
-                    <div className="flex gap-2 mt-1">
-                      <span className="inline-block text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-slate-100 text-slate-500 border border-slate-200">
-                        {p.partnerType}
-                      </span>
-                      <span className="inline-block text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded bg-slate-100 text-slate-500 border border-slate-200">
-                        {p.role_type}
-                      </span>
-                    </div>
-                  </td>
-                  <td className="px-8 py-6">
-                    <div className="flex flex-col gap-1">
-                      <div className="flex items-center gap-2 text-xs font-bold text-slate-600"><span className="text-slate-400"><Icons.Mail /></span> {p.email}</div>
-                      <div className="flex items-center gap-2 text-xs font-medium text-slate-500"><span className="text-slate-400"><Icons.Phone /></span> {p.mobileNumber}</div>
-                    </div>
-                  </td>
-                  <td className="px-8 py-6">
-                    <div className="text-sm font-bold text-slate-600">{p.city || "-"}</div>
-                    <div className="text-xs text-slate-400">{p.state}</div>
-                  </td>
-                  <td className="px-8 py-6">
-                    <div className="flex flex-col gap-2 items-start">
-                      <span className={`inline-flex items-center px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wide border ${p.status === 'ACTIVE' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-500 border-slate-200'}`}>
-                        {p.status}
-                      </span>
-                      {p.isVerified && <div className="flex items-center gap-1 text-[10px] font-bold text-blue-600"><Icons.ShieldCheck /> Verified</div>}
-                    </div>
-                  </td>
-                  <td className="px-8 py-6 text-right">
-                    <div className="flex justify-end gap-2 opacity-60 group-hover:opacity-100 transition-opacity">
-                      <button onClick={() => { setEditing(p); setValidationError(""); }}
-                        className="p-2 text-blue-600 hover:bg-blue-50 rounded-lg transition"><Icons.Edit />
-                      </button>
-                      <button onClick={() => setDeleting(p)} className="p-2 text-rose-600 hover:bg-rose-50 rounded-lg transition"><Icons.Trash /></button>
-                    </div>
-                  </td>
-                </tr>
-              ))}
-              {!partners.length && <tr><td colSpan={6} className="p-12 text-center text-slate-400 font-bold uppercase tracking-widest text-xs">No partners found</td></tr>}
-            </tbody>
-          </table>
-        </div>
+            ))}
+            {!partners.length && <tr><td colSpan={6} className="p-12 text-center text-slate-400 font-bold uppercase tracking-widest text-xs">No partners found</td></tr>}
+          </tbody>
+        </table>
       </div>
+    </div>
 
       {/* CREATE MODAL */}
       {creating && (
@@ -565,7 +564,7 @@ const [cities] = useState([
         </div>
       )}
 
-      <style>{`.animate-fade-in { animation: fadeIn 0.3s ease-out; } @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }`}</style>
-    </div>
+       <style>{`.animate-fade-in { animation: fadeIn 0.3s ease-out; } @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }`}</style>
+  </div>
   );
 }
