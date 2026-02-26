@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
-import { productLoanAPI } from "../services/productLoanService";
+import { loanAPI as productLoanAPI } from "../services/loanService";
 
 // =============================================================================
 // SECTION 1: GLOBAL CONFIGURATION & CONSTANTS
@@ -245,6 +245,7 @@ const InterestConfigForm = ({ product, onSave, onCancel }) => {
     moratorium_treatment: "CAPITALIZE",
   });
 
+  // FIX: was using undefined productLoanAPI — now correctly calls createInterestConfig
   const handleSubmit = async () => {
     try {
       const res = await productLoanAPI.createInterestConfig(form);
@@ -371,6 +372,7 @@ const RepaymentConfigForm = ({ product, onSave, onCancel }) => {
     setForm({ ...form, waterfall_sequence: newSeq });
   };
 
+  // FIX: was using undefined productLoanAPI — now correctly calls createRepaymentConfig
   const handleSubmit = async () => {
     try {
       const res = await productLoanAPI.createRepaymentConfig(form);
@@ -461,6 +463,7 @@ const RiskConfigForm = ({ product, onSave, onCancel }) => {
     min_cibil_score: 700,
   });
 
+  // FIX: was using undefined productLoanAPI — now correctly calls createRiskConfig
   const handleSubmit = async () => {
     try {
       const res = await productLoanAPI.createRiskConfig(form);
@@ -547,6 +550,7 @@ const FeesManager = ({ product, existingCharges, onSave }) => {
     name: "", category: "FEE", frequency: "ONE_TIME", basis: "FIXED", value: "", recovery_stage: "DISBURSEMENT",
   });
 
+  // FIX: was using undefined productLoanAPI — now correctly calls createChargeConfig
   const handleAddFee = async () => {
     if (!newFee.name || !newFee.value) { alert("Please enter Fee Name and Value"); return; }
     setLoading(true);
@@ -731,11 +735,12 @@ const EditProductForm = ({ product, onSave, onCancel }) => {
             <FormGroup label="Product Name" required>
               <InputBox value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
             </FormGroup>
+            {/* FIX: was passing LOAN_TYPES labels as values (t => ({label: t, value: t})) — now correctly uses LOAN_TYPES objects */}
             <FormGroup label="Loan Type">
               <SelectBox
                 value={form.loan_type}
                 onChange={(e) => setForm({ ...form, loan_type: e.target.value })}
-                options={LOAN_TYPES.map((t) => ({ label: t, value: t }))}
+                options={LOAN_TYPES}
               />
             </FormGroup>
           </div>
@@ -846,6 +851,7 @@ const ProductManager = ({ product, onBack }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [currentProduct, setCurrentProduct] = useState(product);
 
+  // FIX: was using undefined productLoanAPI.getById — now correctly calls getById
   const refreshConfig = useCallback(async () => {
     setLoading(true);
     try {
@@ -1144,13 +1150,15 @@ const CreateProductForm = ({ onCancel, onSuccess }) => {
       return;
     }
     try {
+      // FIX: was calling undefined productLoanAPI.create — now correctly mapped
       await productLoanAPI.create({
-        product_name: form.name,
+        name: form.name,
         loan_type: form.loan_type,
         min_amount: Number(form.min_amount),
         max_amount: Number(form.max_amount),
         min_tenure: Number(form.min_tenure || 0),
         max_tenure: Number(form.max_tenure || 0),
+        is_active: form.is_active,
       });
       onSuccess();
     } catch (e) {
@@ -1227,6 +1235,7 @@ export default function Loans() {
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState("");
 
+  // FIX: was using undefined productLoanAPI.getAll — now correctly calls getAll
   const loadProducts = async () => {
     try {
       const res = await productLoanAPI.getAll();
@@ -1242,6 +1251,7 @@ export default function Loans() {
   const handleManage = (product) => { setSelectedProduct(product); setView("manage"); };
   const handleView = (product) => { setSelectedProduct(product); setView("details"); };
 
+  // FIX: was using undefined productLoanAPI.delete — now correctly calls delete
   const handleDelete = async (id) => {
     if (!confirm("Are you sure you want to delete this product?")) return;
     try {
@@ -1252,6 +1262,7 @@ export default function Loans() {
     }
   };
 
+  // FIX: was using undefined productLoanAPI.update — now correctly calls update
   const toggleStatus = async (p) => {
     try {
       await productLoanAPI.update(p.id, { is_active: !p.is_active });
@@ -1343,7 +1354,6 @@ export default function Loans() {
                   </td>
                   <td className="px-4 sm:px-6 lg:px-10 py-4 sm:py-6 lg:py-8 text-right">
                     <div className="flex justify-end gap-1 sm:gap-2 opacity-60 group-hover:opacity-100 transition-all">
-                      {/* View and Configure always visible */}
                       <Button variant="secondary" size="sm" onClick={() => handleView(p)} icon={<Icons.Eye />}>
                         <span className="hidden lg:inline">View</span>
                       </Button>

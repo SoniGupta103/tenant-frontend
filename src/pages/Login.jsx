@@ -10,7 +10,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import axios from "axios";
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL;
+const BASE_URL = import.meta.env.VITE_API_BASE_URL
 
 export default function Login() {
   const navigate = useNavigate();
@@ -19,14 +19,17 @@ export default function Login() {
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
   const [formErrors, setFormErrors] = useState({});
   const [globalError, setGlobalError] = useState(null);
   const [loading, setLoading] = useState(false);
 
+  /* ---------------- VALIDATORS ---------------- */
   const validators = {
     email: (v) => {
       if (!v) return "Email is required";
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return "Enter a valid email address";
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v))
+        return "Enter a valid email address";
       return null;
     },
     password: (v) => {
@@ -37,12 +40,14 @@ export default function Login() {
   };
 
   const FieldError = ({ error }) =>
-    error ? <div className="mt-1 text-xs sm:text-sm text-red-600">{error}</div> : null;
+    error ? <div className="mt-1 text-sm text-red-600">{error}</div> : null;
 
+  /* ---------------- LOGIN HANDLER ---------------- */
   const doLogin = async () => {
     setFormErrors({});
     setGlobalError(null);
 
+    // Validate fields
     const errors = {
       email: validators.email(email.trim()),
       password: validators.password(password),
@@ -55,61 +60,79 @@ export default function Login() {
     }
 
     setLoading(true);
+
     try {
+      // Send login request
       const res = await axios.post(`${BASE_URL}/api/token/`, {
-        email: email.trim(),
+        email: email.trim(), // keep exact casing from input
         password,
       });
 
+      console.log("Login response:", res.data);
+
+      // Save tokens correctly for remember/sessions
       authService.saveTokens(res.data.access, res.data.refresh, remember);
-      sessionStorage.setItem("tenant_id", res.data.tenant_id ?? 1);
+
+      sessionStorage.setItem("tenant_id", res.data.tenant_id ?? 1); // TODO: Fallback 1 is not recommended for production, using here only for testing purpose for users modules
       sessionStorage.setItem("tenant_uuid", res.data.tenant_uuid);
       sessionStorage.setItem("tenant_name", res.data.tenant_name);
-      navigate("/subscription-plans");
+
+      
+      // Navigate to dashboard
+      // navigate("/dashboard");
+      navigate("/subscription-plans")
     } catch (err) {
-      setGlobalError(err?.response?.data?.detail || "Invalid email or password");
+      console.error("Login error:", err.response?.data);
+      setGlobalError(
+        err?.response?.data?.detail || "Invalid email or password"
+      );
     } finally {
       setLoading(false);
     }
   };
 
+  /* ---------------- UI ---------------- */
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center px-4 py-10 sm:py-16">
-      <div className="w-full max-w-sm sm:max-w-md rounded-2xl border border-slate-200 bg-white shadow-lg p-6 sm:p-8">
-
+    <div className="min-h-screen bg-white grid place-items-center">
+      <div className="w-full max-w-md rounded-2xl border bg-white shadow-card p-6">
         {/* Header */}
-        <div className="flex flex-col items-center text-center">
-          <div className="h-12 w-12 rounded-full bg-primary-50 flex items-center justify-center text-primary-600">
+        <div className="grid place-items-center">
+          <div className="h-12 w-12 rounded-full bg-primary-50 grid place-items-center text-primary-600">
             <ShieldCheckIcon className="h-6 w-6" />
           </div>
-          <h1 className="mt-4 text-2xl sm:text-3xl font-semibold text-gray-900">Tenant Login</h1>
-          <p className="mt-1 text-sm text-gray-500">Log in to continue</p>
+          <div className="mt-4 text-3xl font-semibold text-gray-900">
+            Tenant Login
+          </div>
+          <div className="mt-1 text-sm text-gray-600">Log in to continue</div>
         </div>
 
-        {/* Global Error */}
+        {/* Global error */}
         {globalError && (
-          <div className="mt-4 bg-red-50 border border-red-200 text-red-700 rounded-lg p-3 text-sm">
+          <div className="mt-3 bg-red-50 border border-red-200 text-red-700 rounded-lg p-3">
             {globalError}
           </div>
         )}
 
         {/* Form */}
         <form
-          className="mt-6 space-y-4"
-          onSubmit={(e) => { e.preventDefault(); if (!loading) doLogin(); }}
+          className="mt-6"
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!loading) doLogin();
+          }}
         >
           {/* Email */}
           <label className="block">
-            <div className="text-sm font-medium text-gray-700 mb-1">Email</div>
-            <div className="relative">
+            <div className="text-sm text-gray-900">Email</div>
+            <div className="mt-1 relative">
               <input
                 type="email"
                 placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full h-11 rounded-xl border border-slate-300 px-3 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400 transition"
+                className="w-full h-11 rounded-xl border px-3 pr-10 focus:ring-2 focus:ring-primary-300"
               />
-              <div className="absolute right-3 top-1/2 -translate-y-1/2 text-primary-400 pointer-events-none">
+              <div className="absolute right-3 top-1/2 -translate-y-1/2 text-primary-500">
                 <EnvelopeIcon className="h-5 w-5" />
               </div>
             </div>
@@ -117,43 +140,47 @@ export default function Login() {
           </label>
 
           {/* Password */}
-          <label className="block">
-            <div className="text-sm font-medium text-gray-700 mb-1">Password</div>
-            <div className="relative">
+          <label className="block mt-4">
+            <div className="text-sm text-gray-900">Password</div>
+            <div className="mt-1 relative">
               <input
                 type={showPassword ? "text" : "password"}
                 placeholder="Enter password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full h-11 rounded-xl border border-slate-300 px-3 pr-10 text-sm focus:outline-none focus:ring-2 focus:ring-primary-300 focus:border-primary-400 transition"
+                className="w-full h-11 rounded-xl border px-3 pr-10 focus:ring-2 focus:ring-primary-300"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword((p) => !p)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-primary-600 transition"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-primary-600"
                 tabIndex={-1}
               >
-                {showPassword ? <EyeSlashIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
+                {showPassword ? (
+                  <EyeSlashIcon className="h-5 w-5" />
+                ) : (
+                  <EyeIcon className="h-5 w-5" />
+                )}
               </button>
             </div>
             <FieldError error={formErrors.password} />
           </label>
 
           {/* Remember / Forgot */}
-          <div className="flex items-center justify-between gap-2 flex-wrap">
-            <label className="inline-flex items-center gap-2 text-sm text-gray-600 cursor-pointer select-none">
+          <div className="mt-4 flex items-center justify-between">
+            <label className="inline-flex items-center gap-2 text-sm text-gray-700">
               <input
                 type="checkbox"
                 checked={remember}
                 onChange={(e) => setRemember(e.target.checked)}
-                className="rounded border-gray-300 text-primary-600 focus:ring-primary-500"
               />
               Remember me
             </label>
+
             <button
               type="button"
               onClick={() => navigate("/forgot_password")}
-              className="text-sm text-primary-600 hover:text-primary-700 font-medium transition"
+              className="text-sm text-primary-600"
             >
               Forgot password?
             </button>
@@ -163,18 +190,25 @@ export default function Login() {
           <button
             type="submit"
             disabled={loading}
-            className={`h-11 w-full rounded-xl text-white font-semibold text-sm shadow transition-all active:scale-[0.98] ${
-              loading ? "bg-gray-400 cursor-not-allowed" : "bg-primary-600 hover:bg-primary-700"
-            }`}
+            className={`mt-6 h-11 w-full rounded-xl text-white shadow
+              ${
+                loading
+                  ? "bg-gray-400 cursor-not-allowed"
+                  : "bg-primary-600 hover:bg-primary-700"
+              }
+            `}
           >
             {loading ? "Logging in..." : "Log In"}
           </button>
         </form>
 
         {/* Signup */}
-        <div className="mt-5 text-center text-sm">
-          <span className="text-gray-500">Don't have an account? </span>
-          <button onClick={() => navigate("/signup")} className="text-primary-600 hover:text-primary-700 font-medium transition">
+        <div className="mt-6 text-center text-sm">
+          <span className="text-gray-700">Don't have an account? </span>
+          <button
+            onClick={() => navigate("/signup")}
+            className="text-primary-600"
+          >
             Sign Up
           </button>
         </div>
