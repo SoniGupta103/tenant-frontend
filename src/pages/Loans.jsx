@@ -1,30 +1,14 @@
 import { useEffect, useState, useMemo, useCallback } from "react";
 import { loanAPI as productLoanAPI } from "../services/loanService";
+import { masterProductService } from "../services/masterApiService"; // ← NEW
 
 // =============================================================================
 // SECTION 1: GLOBAL CONFIGURATION & CONSTANTS
 // =============================================================================
 
-const LOAN_TYPES = [
-  { label: "Personal Loan", value: "PERSONAL" },
-  { label: "Payday Loan", value: "PAYDAY LOAN" },
-  { label: "Business Loan", value: "BUSINESS" },
-  { label: "Group Loan", value: "GROUP_LOAN" },
-  { label: "Vehicle Loan", value: "VEHICLE" },
-  { label: "Unsecured Education Loan", value: "UNSECURED_EDUCATION" },
-  { label: "Loan Against Property", value: "LOAN_AGAINST_PROPERTY" },
-  { label: "Loan Against Shares", value: "LOAN_AGAINST_SHARES" },
-  { label: "Gold Loan", value: "GOLD" },
-  { label: "Secured Education Loan", value: "SECURED_EDUCATION" },
-  { label: "Supply Chain Finance", value: "SUPPLY_CHAIN" },
-  { label: "Bill/Invoice Discounting", value: "BILL_INVOICE" },
-  { label: "Virtual Card", value: "VIRTUAL_CARD" },
-  { label: "Credit Line", value: "CREDIT_LINE" },
-  { label: "Agriculture Loan", value: "AGRICULTURE" },
-  { label: "Microfinance Loan", value: "MICROFINANCE" },
-  { label: "Equipment Financing", value: "EQUIPMENT" },
-  { label: "Medical Emergency Loan", value: "MEDICAL_EMERGENCY" },
-];
+// REMOVED: Static LOAN_TYPES array.
+// Loan types are now fetched dynamically from the master backend (port 8001).
+// The master's Product.product_name field is used as both label and value.
 
 const REPAYMENT_FREQUENCIES = [
   { label: "Monthly", value: "MONTHLY", description: "Standard 30-day cycle" },
@@ -245,7 +229,6 @@ const InterestConfigForm = ({ product, onSave, onCancel }) => {
     moratorium_treatment: "CAPITALIZE",
   });
 
-  // FIX: was using undefined productLoanAPI — now correctly calls createInterestConfig
   const handleSubmit = async () => {
     try {
       const res = await productLoanAPI.createInterestConfig(form);
@@ -258,7 +241,6 @@ const InterestConfigForm = ({ product, onSave, onCancel }) => {
 
   return (
     <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl shadow-slate-200/50 overflow-hidden animate-fade-in">
-      {/* Header */}
       <div className="bg-slate-50/50 px-4 sm:px-8 py-4 sm:py-6 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3 backdrop-blur-md">
         <div className="flex items-center gap-3 sm:gap-4">
           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-primary-100 text-primary-600 flex items-center justify-center text-xl shadow-sm border border-primary-200 shrink-0">%</div>
@@ -270,7 +252,6 @@ const InterestConfigForm = ({ product, onSave, onCancel }) => {
         <Badge color="blue" size="large">{product.name}</Badge>
       </div>
 
-      {/* Body */}
       <div className="p-4 sm:p-6 lg:p-10 grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-12">
         <div className="space-y-6 sm:space-y-8">
           <FormGroup label="Interest Strategy" helper="Determines how the rate behaves over time.">
@@ -372,7 +353,6 @@ const RepaymentConfigForm = ({ product, onSave, onCancel }) => {
     setForm({ ...form, waterfall_sequence: newSeq });
   };
 
-  // FIX: was using undefined productLoanAPI — now correctly calls createRepaymentConfig
   const handleSubmit = async () => {
     try {
       const res = await productLoanAPI.createRepaymentConfig(form);
@@ -463,7 +443,6 @@ const RiskConfigForm = ({ product, onSave, onCancel }) => {
     min_cibil_score: 700,
   });
 
-  // FIX: was using undefined productLoanAPI — now correctly calls createRiskConfig
   const handleSubmit = async () => {
     try {
       const res = await productLoanAPI.createRiskConfig(form);
@@ -550,7 +529,6 @@ const FeesManager = ({ product, existingCharges, onSave }) => {
     name: "", category: "FEE", frequency: "ONE_TIME", basis: "FIXED", value: "", recovery_stage: "DISBURSEMENT",
   });
 
-  // FIX: was using undefined productLoanAPI — now correctly calls createChargeConfig
   const handleAddFee = async () => {
     if (!newFee.name || !newFee.value) { alert("Please enter Fee Name and Value"); return; }
     setLoading(true);
@@ -695,7 +673,9 @@ const FeesManager = ({ product, existingCharges, onSave }) => {
 // SECTION 6: PRODUCT EDITING & DISPLAY (TEMPLATES)
 // =============================================================================
 
-const EditProductForm = ({ product, onSave, onCancel }) => {
+// ─── loanTypes prop is passed down from Loans (fetched from master backend) ───
+
+const EditProductForm = ({ product, onSave, onCancel, loanTypes }) => {
   const [form, setForm] = useState({ ...product });
   const [loading, setLoading] = useState(false);
 
@@ -735,13 +715,20 @@ const EditProductForm = ({ product, onSave, onCancel }) => {
             <FormGroup label="Product Name" required>
               <InputBox value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
             </FormGroup>
-            {/* FIX: was passing LOAN_TYPES labels as values (t => ({label: t, value: t})) — now correctly uses LOAN_TYPES objects */}
+            {/* ── Loan Type: dynamically populated from master backend ── */}
             <FormGroup label="Loan Type">
-              <SelectBox
-                value={form.loan_type}
-                onChange={(e) => setForm({ ...form, loan_type: e.target.value })}
-                options={LOAN_TYPES}
-              />
+              {loanTypes.length === 0 ? (
+                <div className="text-xs text-slate-400 italic p-3 border border-slate-200 rounded-xl bg-slate-50">
+                  Loading loan types from master...
+                </div>
+              ) : (
+                <SelectBox
+                  value={form.loan_type}
+                  onChange={(e) => setForm({ ...form, loan_type: e.target.value })}
+                  options={loanTypes}
+                  placeholder="Select Loan Type"
+                />
+              )}
             </FormGroup>
           </div>
         </div>
@@ -843,7 +830,8 @@ const ProductDetails = ({ product, onBack }) => {
   );
 };
 
-const ProductManager = ({ product, onBack }) => {
+// ── ProductManager receives loanTypes and forwards to EditProductForm ──
+const ProductManager = ({ product, onBack, loanTypes }) => {
   const [activeTab, setActiveTab] = useState("overview");
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [configData, setConfigData] = useState({ interest: null, repayment: null, risk: null, charges: [] });
@@ -851,7 +839,6 @@ const ProductManager = ({ product, onBack }) => {
   const [isEditing, setIsEditing] = useState(false);
   const [currentProduct, setCurrentProduct] = useState(product);
 
-  // FIX: was using undefined productLoanAPI.getById — now correctly calls getById
   const refreshConfig = useCallback(async () => {
     setLoading(true);
     try {
@@ -893,7 +880,6 @@ const ProductManager = ({ product, onBack }) => {
 
   return (
     <div className="bg-white rounded-3xl shadow-xl border border-slate-200 overflow-hidden min-h-[85vh] flex flex-col">
-      {/* Header */}
       <div className="bg-slate-900 text-white p-4 sm:p-8 flex justify-between items-start sm:items-center gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-3 sm:gap-4 flex-wrap">
@@ -903,7 +889,6 @@ const ProductManager = ({ product, onBack }) => {
           <p className="text-slate-400 text-xs sm:text-sm mt-1 ml-0 sm:ml-14 font-medium">{currentProduct.loan_type}</p>
         </div>
         <div className="flex items-center gap-3">
-          {/* Mobile sidebar toggle */}
           <button
             onClick={() => setIsSidebarOpen(!isSidebarOpen)}
             className="lg:hidden bg-slate-800 text-slate-300 hover:text-white px-3 py-2 rounded-lg text-xs font-bold uppercase tracking-wide transition"
@@ -921,12 +906,10 @@ const ProductManager = ({ product, onBack }) => {
       </div>
 
       <div className="flex flex-1 relative">
-        {/* Mobile Sidebar Overlay */}
         {isSidebarOpen && (
           <div className="fixed inset-0 bg-black/40 z-20 lg:hidden" onClick={() => setIsSidebarOpen(false)} />
         )}
 
-        {/* Sidebar */}
         <div className={`
           absolute lg:static top-0 left-0 h-full z-30 lg:z-auto
           w-72 lg:w-64 xl:w-80 bg-slate-50 border-r border-slate-200 p-4 sm:p-6 space-y-2 sm:space-y-3
@@ -946,7 +929,6 @@ const ProductManager = ({ product, onBack }) => {
           ))}
         </div>
 
-        {/* Content */}
         <div className="flex-1 p-4 sm:p-8 lg:p-12 bg-slate-50/30 overflow-y-auto min-w-0">
           {loading ? (
             <div className="flex justify-center items-center h-full flex-col gap-6 min-h-[300px]">
@@ -958,7 +940,13 @@ const ProductManager = ({ product, onBack }) => {
               {activeTab === "overview" && (
                 <>
                   {isEditing ? (
-                    <EditProductForm product={currentProduct} onSave={handleEditSuccess} onCancel={() => setIsEditing(false)} />
+                    // ── Pass loanTypes down so EditProductForm can use master's products ──
+                    <EditProductForm
+                      product={currentProduct}
+                      onSave={handleEditSuccess}
+                      onCancel={() => setIsEditing(false)}
+                      loanTypes={loanTypes}
+                    />
                   ) : (
                     <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 sm:gap-8">
                       <div className="bg-white p-5 sm:p-8 rounded-3xl border border-slate-200 shadow-lg shadow-slate-200/50 hover:shadow-xl transition-all">
@@ -1139,18 +1127,18 @@ const ProductManager = ({ product, onBack }) => {
 // SECTION 7: CREATE PRODUCT FORM
 // =============================================================================
 
-const CreateProductForm = ({ onCancel, onSuccess }) => {
+// ── loanTypes prop received from Loans (fetched from master backend) ──
+const CreateProductForm = ({ onCancel, onSuccess, loanTypes }) => {
   const [form, setForm] = useState({
-    name: "", loan_type: "PERSONAL", min_amount: "", max_amount: "", min_tenure: "", max_tenure: "", is_active: true,
+    name: "", loan_type: "", min_amount: "", max_amount: "", min_tenure: "", max_tenure: "", is_active: true,
   });
 
   const handleSubmit = async () => {
-    if (!form.name || !form.min_amount || !form.max_amount) {
+    if (!form.name || !form.min_amount || !form.max_amount || !form.loan_type) {
       alert("Please fill in all required fields.");
       return;
     }
     try {
-      // FIX: was calling undefined productLoanAPI.create — now correctly mapped
       await productLoanAPI.create({
         name: form.name,
         loan_type: form.loan_type,
@@ -1188,8 +1176,20 @@ const CreateProductForm = ({ onCancel, onSuccess }) => {
             <FormGroup label="Product Name" required>
               <InputBox placeholder="e.g. Salaried Personal Loan 2025" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
             </FormGroup>
-            <FormGroup label="Loan Type">
-              <SelectBox options={LOAN_TYPES} value={form.loan_type} onChange={(e) => setForm({ ...form, loan_type: e.target.value })} />
+            {/* ── Loan Type: dynamically populated from master backend ── */}
+            <FormGroup label="Loan Type" required>
+              {loanTypes.length === 0 ? (
+                <div className="text-xs text-slate-400 italic p-3 border border-slate-200 rounded-xl bg-slate-50 animate-pulse">
+                  Loading loan types from master...
+                </div>
+              ) : (
+                <SelectBox
+                  options={loanTypes}
+                  value={form.loan_type}
+                  onChange={(e) => setForm({ ...form, loan_type: e.target.value })}
+                  placeholder="Select Loan Type"
+                />
+              )}
             </FormGroup>
           </div>
         </div>
@@ -1235,7 +1235,31 @@ export default function Loans() {
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState("");
 
-  // FIX: was using undefined productLoanAPI.getAll — now correctly calls getAll
+  // ── Dynamic loan types fetched from master backend (port 8001) ──
+  const [loanTypes, setLoanTypes] = useState([]);
+  const [loanTypesLoading, setLoanTypesLoading] = useState(true);
+
+  useEffect(() => {
+    masterProductService.getProducts()
+      .then((res) => {
+        // Handle both paginated { results: [] } and plain array responses
+        const data = res.data?.results ?? res.data ?? [];
+        const mapped = data
+          .filter((p) => p.is_active)                  // only active master products
+          .map((p) => ({
+            label: p.product_name,                      // shown in dropdown
+            value: p.product_name,                      // stored in loan_type field
+          }));
+        setLoanTypes(mapped);
+      })
+      .catch((err) => {
+        console.error("Failed to fetch loan types from master backend:", err);
+        // Fail silently — dropdowns will show a "loading" placeholder
+        setLoanTypes([]);
+      })
+      .finally(() => setLoanTypesLoading(false));
+  }, []); // Runs once on mount — master products don't change mid-session
+
   const loadProducts = async () => {
     try {
       const res = await productLoanAPI.getAll();
@@ -1251,7 +1275,6 @@ export default function Loans() {
   const handleManage = (product) => { setSelectedProduct(product); setView("manage"); };
   const handleView = (product) => { setSelectedProduct(product); setView("details"); };
 
-  // FIX: was using undefined productLoanAPI.delete — now correctly calls delete
   const handleDelete = async (id) => {
     if (!confirm("Are you sure you want to delete this product?")) return;
     try {
@@ -1262,15 +1285,28 @@ export default function Loans() {
     }
   };
 
-  // FIX: was using undefined productLoanAPI.update — now correctly calls update
-  const toggleStatus = async (p) => {
-    try {
-      await productLoanAPI.update(p.id, { is_active: !p.is_active });
-      loadProducts();
-    } catch (e) {
-      alert("Status update failed");
-    }
-  };
+
+const toggleStatus = async (p) => {
+  // Optimistically flip the toggle immediately
+  setProducts((prev) =>
+    prev.map((item) =>
+      item.id === p.id ? { ...item, is_active: !p.is_active } : item
+    )
+  );
+  try {
+    await productLoanAPI.patch(p.id, { is_active: !p.is_active });
+    // ✅ NO loadProducts() here — optimistic update already shows correct state
+  } catch (e) {
+    // Revert if API fails
+    setProducts((prev) =>
+      prev.map((item) =>
+        item.id === p.id ? { ...item, is_active: p.is_active } : item
+      )
+    );
+    alert("Status update failed");
+  }
+};
+
 
   const filteredProducts = useMemo(() => {
     if (!search) return products;
@@ -1281,9 +1317,27 @@ export default function Loans() {
     <div className="p-3 sm:p-6 lg:p-8 bg-slate-50 min-h-screen">{children}</div>
   );
 
-  if (view === "create") return pageWrapper(<CreateProductForm onCancel={() => setView("list")} onSuccess={handleCreateSuccess} />);
-  if (view === "manage" && selectedProduct) return pageWrapper(<ProductManager product={selectedProduct} onBack={() => { setSelectedProduct(null); setView("list"); }} />);
-  if (view === "details" && selectedProduct) return pageWrapper(<ProductDetails product={selectedProduct} onBack={() => { setSelectedProduct(null); setView("list"); }} />);
+  // ── Pass loanTypes down to all views that need the dropdown ──
+  if (view === "create") return pageWrapper(
+    <CreateProductForm
+      onCancel={() => setView("list")}
+      onSuccess={handleCreateSuccess}
+      loanTypes={loanTypes}
+    />
+  );
+  if (view === "manage" && selectedProduct) return pageWrapper(
+    <ProductManager
+      product={selectedProduct}
+      onBack={() => { setSelectedProduct(null); setView("list"); }}
+      loanTypes={loanTypes}
+    />
+  );
+  if (view === "details" && selectedProduct) return pageWrapper(
+    <ProductDetails
+      product={selectedProduct}
+      onBack={() => { setSelectedProduct(null); setView("list"); }}
+    />
+  );
 
   return (
     <div className="p-3 sm:p-6 lg:p-10 xl:p-12 max-w-[1800px] mx-auto min-h-screen bg-slate-50 font-sans">
@@ -1315,7 +1369,7 @@ export default function Loans() {
           </div>
         </div>
 
-        {/* Table — scrollable on mobile */}
+        {/* Table */}
         <div className="overflow-x-auto">
           <table className="w-full text-left" style={{ minWidth: "600px" }}>
             <thead className="bg-slate-50/80 text-slate-500 font-extrabold uppercase tracking-widest text-[10px] sm:text-[11px] backdrop-blur-sm border-b border-slate-200">
